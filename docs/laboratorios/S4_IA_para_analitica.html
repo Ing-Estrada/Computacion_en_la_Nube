@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio · Sesión 4 · IA para analítica · CUN</title>
+<style>
+:root{--navy:#13223F;--azul:#2A45C9;--verde:#007433;--naranja:#F2A93B;
+ --morado:#7A45B0;--rojo:#D1495B;--fondo:#F5F6F1;--borde:#E3E4DF;
+ --texto:#2F3A4F;--suave:#6B7890;--lila:#DCE4FB;--menta:#E9F7D6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);
+ font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55}
+header{background:linear-gradient(100deg,#13223F 0%,#2A45C9 60%,#4257E0 100%);
+ color:#fff;padding:20px 30px;display:flex;align-items:center;gap:18px}
+header img{height:54px}
+header h1{margin:0;font-size:1.35rem}
+header p{margin:3px 0 0;opacity:.85;font-size:.86rem}
+nav{position:sticky;top:0;z-index:20;background:rgba(245,246,241,.96);
+ border-bottom:1px solid var(--borde);padding:9px 16px;display:flex;gap:7px;
+ flex-wrap:wrap;justify-content:center}
+nav button{border:1px solid var(--borde);background:#fff;color:var(--texto);
+ border-radius:999px;padding:6px 14px;font-size:.82rem;cursor:pointer;transition:.18s}
+nav button:hover{border-color:var(--azul);color:var(--azul)}
+nav button.activo{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1080px;margin:0 auto;padding:22px 18px 70px}
+section{background:#fff;border:1px solid var(--borde);border-radius:14px;
+ padding:24px 26px;margin:20px 0;box-shadow:0 2px 14px rgba(128,144,168,.09);
+ opacity:0;transform:translateY(16px);transition:.5s}
+section.visible{opacity:1;transform:none}
+h2{color:var(--navy);font-size:1.26rem;margin:0 0 4px}
+.sub{color:var(--suave);font-size:.9rem;margin:0 0 16px}
+.paso{display:inline-block;background:var(--lila);color:var(--navy);border-radius:999px;
+ padding:3px 12px;font-size:.74rem;font-weight:700;letter-spacing:.4px;margin-bottom:9px}
+.fila{display:flex;gap:16px;flex-wrap:wrap}
+.col{flex:1 1 300px;min-width:270px}
+.tarjeta{border:1px solid var(--borde);border-radius:11px;padding:14px 16px;background:#fff}
+button.accion{background:var(--azul);color:#fff;border:0;border-radius:9px;
+ padding:9px 17px;font-size:.9rem;cursor:pointer;transition:filter .15s}
+button.accion:hover{filter:brightness(1.12)}
+button.sec{background:#fff;color:var(--azul);border:1.5px solid var(--azul)}
+button.accion:disabled{opacity:.45;cursor:default;filter:none}
+.pista{background:var(--menta);border-radius:10px;padding:11px 14px;font-size:.88rem;
+ color:var(--navy);margin-top:13px}
+.pista.lila{background:var(--lila)}
+/* bloque 1 */
+.rejilla4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.ficha{border:1.5px solid var(--borde);border-radius:12px;padding:14px;cursor:pointer;
+ background:#fff;transition:transform .25s,box-shadow .25s,border-color .25s;min-height:168px}
+.ficha:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(42,69,201,.12)}
+.ficha .tag{font-size:.73rem;font-weight:700;letter-spacing:.4px;color:#fff;
+ border-radius:999px;padding:2px 10px;display:inline-block}
+.ficha h4{margin:9px 0 3px;font-size:1rem;color:var(--navy)}
+.ficha .oculto{opacity:0;max-height:0;overflow:hidden;transition:opacity .4s,max-height .4s}
+.ficha.abierta .oculto{opacity:1;max-height:220px}
+.ficha .cta{font-size:.78rem;color:var(--suave);margin-top:8px}
+.ficha.abierta .cta{display:none}
+.ficha .dato{font-size:.84rem;margin-top:7px}
+.ficha .dec{font-size:.82rem;margin-top:8px;padding-top:8px;border-top:1px dashed var(--borde);color:var(--navy)}
+/* bloque 2 */
+.rueda{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+circle.fase{cursor:pointer;transition:r .35s,opacity .35s}
+.panelFase{flex:1 1 300px;min-height:132px}
+.panelFase h3{margin:0 0 5px;font-size:1.05rem}
+/* bloque 3 */
+.lienzo{width:100%;height:260px;background:#fff;border:1px solid var(--borde);border-radius:11px}
+.pt{transition:fill .6s,opacity .4s;cursor:pointer}
+.pt:hover{stroke:var(--navy);stroke-width:2}
+/* bloque 4 */
+.caso{border:1.5px solid var(--borde);border-radius:12px;padding:16px;background:#FBFCFD}
+.caso dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0 0}
+.caso dt{font-size:.78rem;color:var(--suave)}
+.caso dd{margin:0;font-weight:700;color:var(--navy);font-size:.95rem}
+.marcador{display:flex;gap:18px;font-size:.9rem;margin-top:12px}
+.marcador b{font-size:1.2rem;color:var(--navy)}
+/* bloque 5 */
+.control{margin:11px 0}
+.control label{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:3px}
+.control label b{color:var(--navy)}
+input[type=range]{width:100%;accent-color:var(--azul)}
+input[type=number]{width:110px;padding:6px 8px;border:1px solid var(--borde);border-radius:7px}
+.medidor{height:26px;border-radius:13px;background:#EDEFF4;overflow:hidden;margin-top:6px}
+.medidor span{display:block;height:100%;width:0;transition:width .5s ease,background .5s;
+ background:var(--verde)}
+.riesgo{font-size:2.1rem;font-weight:800;color:var(--navy);line-height:1.1}
+/* bloque 6 */
+.mz{display:grid;grid-template-columns:104px 1fr 1fr;gap:8px}
+.celda{border-radius:11px;padding:12px;text-align:center;border:2px solid}
+.celda .v{font-size:1.6rem;font-weight:800;line-height:1.1}
+.celda .n{font-size:.76rem;font-weight:700;color:var(--navy)}
+.celda .g{font-size:.72rem;color:var(--suave)}
+.eti{display:flex;align-items:center;justify-content:flex-end;font-weight:700;
+ color:var(--navy);font-size:.85rem;padding-right:5px}
+.metrica{display:flex;justify-content:space-between;padding:6px 0;
+ border-bottom:1px dashed var(--borde);font-size:.9rem}
+.metrica b{color:var(--navy);font-size:1.02rem}
+footer{text-align:center;color:var(--suave);font-size:.8rem;padding:24px 18px 40px}
+@media(max-width:780px){.rejilla4{grid-template-columns:1fr 1fr}
+ .mz{grid-template-columns:64px 1fr 1fr}header{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAADXCAYAAACzrXvGAAAWs0lEQVR4Xu2de/A/VVnH33hJRRNQNARUQBRMRBxltEiT0GLMS+YtM/lpWmk1ipb+YY45jTmOY8aYUaToEKYhUwwiaiEGEiFqSoqIhGbITfOCKF5Q2+b14ayt57u7Zy9nd8+ez/Oa+c73B9/ds+fy7LPPec5znrNbURQyjFy4VS4NMQwwgTaywgTayAoTaCMrTKCNrDCBNrLCBNrIChNoIytMoI2sMIE2ssIEOg4HSPq8JOIIYv9cHKeK24EJdBy+K+kucYrawV0nKjdLTKDjsUe8ooyhmEDHYe84xdRy5wnLzg4T6DjcIU4xtdgY9cA6Kw63j1NMLT8xYdnZYQIdB+vHRLhNIvVYAwjtYdLG64BdS98dKOn+kg6dsAFo6HMknS/ps+45d5J0o6RPS/qWpKsnfP7UvFDSl6TNpJrffO1oH/3M71f2qcButgWrM2dKekLnq+fjU5IOn+9x0QntAdytzxPtU9md3btfOiup1msRTKC7s1f3S2eFRR3DYQLdne91v3RW9pz1aYljAt2dVPvqB92bkD+pDpLRHRvDCtYZ3UnVVsVtlyvX9G1YbD80/tgHO58ivlp8ijwDXyr/Zom4XFVjds5P6XP8OUk39G3AjKT68k+5ShkD+u0kSd+Q9GU35oTEIhP/K23ccswDbpb07bEPjC3Qz5f0ooGVYoHiooH3GulylKRdkm5bqeIPnQCfLemsmIosttZ51Ih+/eaIe410QWlWhRlu7b7W+8eudmyBHhPqaIHsedK28BN9XhJboMdMUKI3zkiCNiUX3eUYW6DHhDqmunBhjKNNaAmwikpsgcZjMZQ7Dr3RSJo2gb4uds1jC3T0Ny4hYnuEYpG6qYZrrglcdVGJPUhjykt9YJbkP53/Fj/ueZKulPRvki5ZslIdIez2AW494muuHYw15ml0R8AYAaxjjMbHN2nshM/yz0r6yoo757KGuvNiIuRNkYwE/O/Tp91jBLCOts+LMYx7SFl/vdrCcn+qb5fFFmgjPt+3o0O6E1ugY5dn3BLfYF++jsQWwDHlsRxq7ITgI9tm1ZExAljHmElm7Lrkwu3cLnOjA7GFaMxK4Zh7c8f6piNDNSod/CBJB0naT9Ihkh7iYpuHQnkXDr15BmK//FWY+BEjfG8XVln6aYmD+IykI6VG19fa+XcnR9dKmxyB9DPtx9Tq7arsm5fjY05w5+arkh7uFhSWglht6jAFL5Z0QkvBb5L0PGljflT5juuTlPNynCjpBQ1tu2mkEtxBX61z9ylGswOsKKWaRiAGoSVg2u4LM7ADaEz8zBzU1bskevxOX4H+4hw9YOxgqmTqc/A/czykpK9A97ZpItK3rmsi5GdmebiJ1PsF27gJ5g5R6dsZS27IzNkXGxqHKROqLwnBVlEJdWRKRN/dkBAhDd3mthvqqZqLtnGL/qL2FehQx0/J6C3uI5ny+SGhbBOK/x7ZrqnBE9NkWkQ3YUMd6TNmz+DaOcb5SZmg4XvH/OIHQf91SccNbCBbz/z8dDwDZcOAH+FyQ/Pf5IFmkkVe6KukjTszhZjoJ0qbuOc68Ck/3uWzxqlA7hW8OiHPziD6+qFPk/S0QU8az0OljRM+RY6W9MGJKkaSc+Kh2yaGS8NLXZeugMxH0VMVtNFXQy9px/Y1j+ZkSlOM1cKUM0pB06FJfMlmpa+Q2Dap5s/qVLBPc8oXJiv6CvSSqQb61nVO+n7pQth2tIH0FZJJDPmOxBaamMTWoNFn/9vCmgS6b13nhMyaManupbMM/T3oKySxNVEfUtbQQOTYFCw5EV8dfYWk7/UxIe/0v8QsMCJs0yfq7eDKBA7zrKoAytW+pj2CpXJhiR+vBvfyk7LvHw8Mk9bq0Wu0gzzhnDsY+8sVpK8f+nWSXhosdV6YqF4q6ZExEmYbtbCgU+eCY5XygECf8XIi3D6sHiJPr4jZ531NjhTddsTbsluGhOnGNDTZ8eywCVEnzEDO6N55N0LkINAlS5pDuRM9EN/RV/6C9C1wSbddiL5tMeZhVju6rxCkaHKUmDcgTdp86iH7uzd9Bdo0tNEXgquaiL5po69AE9uaKmZDT0eTj73LEj0ekjq4N3rQVV8hOFXS5ZJ+2uWKwFVGTO7dXHwrvuKlSNkcWjv4/x/o/OLEY5M/hTwi10s6viUFAyYFua0/JG2yqCJv/DcpIc6VdEHsjunrhw7xBZcsZQlIVPPJJR685bDJgX6/b00//JdLIjMbfU0Ow/Dhy1gnzHDg3N0VW6CX3BW+ZJyJkQixBbqvTW4YUYkt0CnvezO2gNgCHT3PQg/acqgZ0xHdlzyG2AId3a/YAzN3loG5S/SUXkOJLQRLTgqJuMM3aswH+UMwM8vc1ng8UJLktOZv589XlVuI7YcmMR8O9NQgn8exQxJobwkfd0H5TekImiBxzL1S6qPYJkeqAUJob04zNephh0lfYYZ7ptahsQXaWCdDhDlJtkmgU/16GBHZJoGeale2kRDbJNAWjdfMkhmxorJNAm00k82iVGw/dMpsU1tj8x4XOUcflrmdCdA/WdqcjBb9aImhbNMgb1NbY/JHkl7TUuApkp4pbc5qv07a5OpgxZhFNpKy74pZmRDbNMh0uNGfzwVuYem77FsW1fyFtVkF2mxoI0QogvITKcVybJNAb1NbY/KpQGHs6iYLUhLEHuSUd41sk3kVk9CEry1NwezEFuiUV+Nit3VbCCkpNkYnQ+xBTlmgTUP3J5k4567EHuTyaDN8lbht2M3AVnZ2/5JHeMkMoUcuEZ+7Et4l6TFujMoDRsl1fUag/mQlxUV3ntv5zbij1MhpzdhznuKsxI6HDkGSmkNCF80Mnf73kl4983PnBD8yIbS41PaVNonKmcjhM36stEnY3gbK6CfdBSyolG66L0naZ86GhIitoUPQkalBLDCDnDO/XxHIKuR35qsZEuhSmKHqz4+e33kssW3oEEvuOWyCAaoOWI7k3r4fMbdAp3qiE+ejbCtZtX1ugU5RQ8Pc/TA3beGhU2XnX4S5BzJVDV2eUJUrbYsjKc5rBjO3QJcuodRI9UWLRdvmhqQSxYxlboFOddfIXcd2ZMKQH6NNkYROsjpG0jcTbt+PMbdAh5ZRl2Ju92VsXiLpCregUUibHxY4+E1CenJnN3Gcu668r3ov//7AmrxAax/IWKzdhibniJ+jeUz895h7F2VuDZ0qLNOv+eVOKnvRkphA30IZd7JWkstgtBRzC3Sq0Xj4Ytc8208qnmJJ5hbolPM/rHnFbMmsr0kxt0Cn6uWANWvobPJqjGXuidA5Lp8wYYwEj2P7cXQuwsTiBucdLgVnLq7xWLj9XV+O2ddHCC1anlXDpvCEUvnxm3BSPEOcOZgUc8dDt0FHES/ddETYXLCIwJek/CFonQWhMsEKMcDUlcUKrmEDw+nuMMopIQQUb8Z+Tvhw1aEExoZwkqaAYP4smFtDt4FwRD/MfAChUEtOVPVBq3G66lQc7jYg7DHBA7Kyv+e2oUNgfqyRqSeUmBNTCDOwXSobUhPota7YpeqO7AJnd2dDagK9Vg099Wd7StPwP7KR5gQD29camzt1FOGULwwHKmVDahoaT8IamTr8dEqBvnSNHd7ElJ+yIZCHmPwZ5bYg/NMkC0RzI+ypnmQ19ZdlbPkfdu6+0tVIeZh3KLSvDxmoVEnJD92FSwKxvUvC4gTJv8tkK1XKFdLyb8Qo4z9GoLBhycFMPHMTT3e5Q4ZAzua2NA1o/7Pcohb1IrUXIQp4Vq6R9KohD12K1DR0iCXPEg8x9OvBSt87AgI95Thh/z+6pXGrEujUbOgQUw7skoR8wWPcmSxTbw1rE+jQwK8RDr0MZW4aE3yUqxKoZW0CjY2XIyGhG6OhQ2VnxdoEemr32FKE4kfGCOXUPvKkWJtAr9VPHSIksKG/t4GXI0Q2y99jOmoJPuq25xM7wbYjtA+fY37jAZkqgGdqcPc1gdIJRSF+xPnu6QuuZ65BGCyhphd1qDzXkOaYfsX3T38Smrq6ZfG1+aHbeK6kt3QYvFR5r8vfTGIYBIvfKBz+vVdLpcnxHBL4rWFtGroN3FPVZNxrg8TjQ1ib2TgpOXVGyvsVp2Sr/MwhchJoBna1GX9GMMallx05CTQTmZTTJExFTmM4mpw6o9zUum2sebdMdHIS6JucR2DbyHX1dBA5eTmulXSuOxPxO643CIHEx0sGe441y5FcV08HkZMfOsT7JB0bumiFsICyyy2IlD5rzC+UFS/2BZKuXGG7BpGThg7BIes5CjRxIP/Y0vi/lDZJaraCnGzoENvq3rpPqGNyYpsEelsXXnIN6KplmwR6q8IoK7QFPmXHNgl0qkfKTc1WeUG2SaC3la36Mm2Tl+N6F99LTgraXU03wH+XscSAEJTn+5V9NDZt7RgIwMeXTp3q9lVWFROJI6k/YaXU+UNjHrw2tskPPQbS2b7LBcHPDfmof1nKK2XXVJjJ0Q0y+y+1TYkvxye6VdMwgU6fbQ26GoQJdHeW6qttmueMZqlBWiNLeQvWmjN7EUygu7NU3PG2+s8HYQLdHdL6LoGZHD2wzuoOZ/KR7Z6j1cYEOlX7HK1fpirwKf3OHBtndMT80MPgy8YPHog+v5soA6fK3wg5P0vZ7avFBNrICrOhjawwgTaywgTayAoTaCMrTKCNrDCBNrLCBNrIChNoIytMoI2sMIE2ssIE2sgKE2gjK0ygjawwgTaywgTayAoTaCMrTKCNrDCBNrLCBNrIChNoIytMoI2sMIE2ssIE2siKJTMnPUzSz7ssRLeXNpn1SazCv+8o6b2S/iGr3u4OWfj/0GXsp092dycOVBUQY0diGv5eptzl3yR3vLhngvTfdhmhGANSnnHQEDn1yOzEiQEke7+ie/U3CeKfImlvdz/1o02Ud3yPcnqzRKKZV0j6FUlHSLp1oMak3zpf0m/1btm6eZa0OTCTQzX7wsmyr5P06g43ni3pvpL2lHS3huu/514Yjp1+fKBMyuEIjAe2XEdqs3dPJdhza2i0R59Tmehsfo5yQn1hh0HKgTsMFGbgJUCw2kCZdD0V4HauoPsHyuS02r/o0PkHSnqRpN9wGjwqcwk0AskbXnaOD2dS81ni81Z3OA+diaZ+qKRLovZAmpAU8iOS7l05JAhzA3OsND9ulLSPM898zmhp1pMlva3h7wg5z8Y8wFx4sFNAN0k6oaVMNHeTMP/QmRr+2KPYMJEwb2hLHIqimPrn6KIobih2cklRFLuKorhfURR3qtTj4KIojiyK4gLvlu8WRfGyGeo7dX/EKv+woihOrenXp7f00Z1rrqdf31gUxb41992qKDbjd0Sg3z9ZU+5r3dju6e5lnE+rue7MmGMaq3Pbyrm5phF04G06NOTwyr3Hd7h+jvak8ox9imKHIJ0f6KN31ozF3Uf26+k1ZT61pcy31Vz/JyPr8KMxmXpwLq6p/MkDKv+whns+5pVfp2Xq2lh9yfhS1F3zcq/sR7jreBHPrWlXyb0GtG/IOPiCdGnguU/26vy1SPX0FVaX8b3Iq8ubI9VlUj/0/tKOicRbJT13gLGEG6oO3ExVsDG7cNvKRdiLdezr/c8XSnqTpO9L+oWGe4Aj4E5q+XsMXuvcYiXXSXpkoOBf9f7+9sD1XXiG9GN9CV3G1/fAHN3lYV2YclL4mzUz9Zd2qVQP/PpP2R4mPuXEholOk8txD2nj12VSxQQsNm+Q9OJKoZ+T9GjnP26CF52JeZUYPn5/PDkktAu4C3EHlv15H2mjQK7tcnMbU64UsnBShVnwUueUDME/JKgqzMzKny1pN3e67AdrHoBGPHjIg1vANVYVZvgDSV8IPOdBzmNShaOTq7xZ0sclXSTpnyQd2aHuB3nXnNjhnpKrvGvv0ePeRqYUaL+Cp8ao8IzUaXs08++6FbxTXF1YQTtG0nHS5u9VWBiKBWP1+prC/qxG+/r4Z8J80fmqn+i0YiHpec5N93BJv+jchvz/M1saUB6hUfLGlmt9eHGq+F+QQUwl0HQg/sUqUxwtHOOotaYy/OPUsJ1fI+lvGnqaF7bNVzsWlpOvrymEz/W/uq8fy8p1Bxrd7N13T0nvl3SaFNSMT5B0paSfqXm2L9A39Ggkdn+VB/S4t5GpBBrt5k/YWBCIzZSH6vhCgEZ5ZaABxF9MSanxv17zkL0k/bmkd7oDh6pgr/qwgFWaUddIOs9pZbS3bwvz0jAR9RlzhqL/4n0jRsdNJdB1gkaHx8bXEDHxl4/rtOOcsEL6HEn7uZiKF9QIHmC7Yz5U4Yi4Jt4ibTxSeBqY93BsHSuQxJJUwYuCpq4yZoXP90hF6d+pBBpBY6m6yl1aOnUovqbq6rar0qTlq649IKBmaa52Ni8xLX/tBI+J6We9iv2VZ/L5X0tAIz6tJfCLCeg/e+Wiqav484zDenQQEZVV+DKMZiqBBt+eevno2u7EjxAbYlPXDXYdU34NxkKopm8mVP3rvvkEn5F0euDBv1TzdwKbSvyvWB+37CO8stu+Ip2ZUqA/4NWC2XNdB43Br39b2GKJ78Tv6rtOWaAvlfRpryOrLyrCQoBRFUJMh/BrlZt8Lw6eni4cIG2i7qr4bsRBTCnQuLWYbFRhwhITXxif36FwP8CcCL8cwLauQghqCW30w0WHmIBMLgkBLnnJwI57nHcfi0MhX3onphRoYKm7ChPDpmXsJtjV0rTLwX9hHtVYyv+DG6pK3ee4jiHmzBj6nCeOD9dfxCHQv8pZ3n+zINMXvCLY7iUflXZoViavbV89VgTZ5FHlb/tWpJFYQSEt5RBZ53N1URTPCjx7bxfWWFIX9PKQmrIJ2qmL5DuoKHYExcBlDfU4ySv7SR37ymdIHxMme21RFH9XFMVjimITxtlUDuG2F3oPvbEoNqGi1Xv2L4pNqGiVZwTadFZN//r1ILLOh7DWuvoeUBTF52vqunvHvg325VxbsAjWIb7Bh4kJtnZpn+LXxFPB55MZuM87JD3T+5/Yh/7k8MOSznHB8JTHLg5iMepch3zu6pao/TrjDmsLnC9hda0KXoi+oOVYri5hW1NpMqD9iBfBfmWB5Ek1u4DQvsR8+DzV7Q+sQpBS6TUBvtose58s7Vjs4Avoe6/Ajy8BFnvQ4Hgzvurqyi4Vn2PdUnscYr0ZgXLQMMTqjuFbNVqH5x46plCnMerqv5SGPmNke+intvGo2xQAXymK4oqiKC5veP4JgY0Dvubtwimx5W9qG7oEDYwtjLPen22HYPb7x25bUJ0j/3JpM8nwbcY6eLbvWupqG3ddFavGc7Bc3hc07u9Imy9HH2g/fdUUDlvCBtzfq+kvtkSxf/MQ76Fsj/vTwKZWxuV+kt7TocL0CT5nojF3dbi+H7HfkI7lsU3o7IatWSVo9FcVxcb27VLuUW5L0pdrVMP1RVG8oSg225Yo66rKNVwf0tA/KIqNvd6lHlWwg7vcU3cNXzVsaeYEBO83gWZF07G7p8+zsL1PLIriyoaC0dYE3rMFq0+5bIxgqxVt9+Hrwe6UcltWn3I7XTuXDd0E2qTUCGhPtCWagpWvPoEuVfBxlnYm9jP2G1q8yqHOrubveDmaPC8sIpTxDl29M6yW8Xzu48uEHRkDPBloYVYw+bLyDFb7LotQeFln3HvY57jn8G2Pgb6lnymPrxvBabj8JnWTLi3QhhGVuWxow5gFE2gjK0ygjawwgTaywgTayAoTaCMrTKCNrDCBNrLCBNrIChNoIytMoI2sMIE2ssIE2sgKE2gjK0ygjawwgTaywgTayIr/AxWJFgQ8rc9YAAAAAElFTkSuQmCC" alt="Corporación Unificada Nacional CUN">
+  <div><h1>Laboratorio · Sesión 4 · IA para analítica</h1>
+  <p>Computación en la nube para sistemas inteligentes · Héctor Jaime Estrada Toledo</p></div>
+</header>
+<nav id="nav"></nav>
+<main>
+<p class="sub" style="margin-top:12px">No hace falta saber programar ni haber visto el tema antes.
+Recorra los seis bloques en orden: en cada uno hay algo que mover, que probar o que decidir.
+Todos los números vienen de los mismos 3&nbsp;000 asociados de una cooperativa de ahorro y crédito.</p>
+
+<section id="b1"><span class="paso">Bloque 1</span>
+<h2>Cuatro preguntas que se le pueden hacer a los datos</h2>
+<p class="sub">Pulse cada tarjeta para descubrir qué responde y qué deja decidir.</p>
+<div class="rejilla4" id="preguntas"></div>
+<div class="pista" id="p1">Descubiertas 0 de 4.</div></section>
+
+<section id="b2"><span class="paso">Bloque 2</span>
+<h2>Las seis etapas de un proyecto de datos</h2>
+<p class="sub">Avance por la rueda y vea qué se hace en cada etapa y qué suele salir mal.</p>
+<div class="rueda">
+  <svg viewBox="0 0 250 250" width="240" height="240" id="rueda"></svg>
+  <div class="panelFase" id="panelFase"></div>
+</div>
+<button class="accion" onclick="siguienteFase()">Siguiente etapa</button>
+<span style="font-size:.85rem;color:var(--suave);margin-left:8px">o pulse un círculo</span>
+</section>
+
+<section id="b3"><span class="paso">Bloque 3</span>
+<h2>Mire los datos antes de modelar</h2>
+<p class="sub">320 asociados reales. Pulse un punto para ver su ficha; cambie el color y el filtro.</p>
+<svg class="lienzo" id="nube" viewBox="0 0 1080 260"></svg>
+<div class="fila" style="margin-top:12px">
+  <div class="col">
+    <button class="accion sec" onclick="pintar('nada')">Sin color</button>
+    <button class="accion sec" onclick="pintar('sup')">Color = se retiró o no</button>
+    <button class="accion sec" onclick="pintar('seg')">Color = grupo automático</button>
+    <div class="control" style="margin-top:12px">
+      <label>Mostrar solo con <b id="vFiltro">0 o más</b> reclamos al año</label>
+      <input type="range" id="filtro" min="0" max="4" value="0" oninput="filtrar()">
+    </div>
+  </div>
+  <div class="col"><div class="tarjeta" id="ficha">Pulse cualquier punto para ver los datos de ese asociado.</div></div>
+</div>
+<div class="pista" id="p3">Sin color es como llegan los datos: ningún algoritmo sabe todavía quién se fue.</div>
+</section>
+
+<section id="b4"><span class="paso">Bloque 4</span>
+<h2>Juegue a ser el modelo</h2>
+<p class="sub">Seis asociados reales. Decida si cada uno se quedó o se retiró; al final compare con la máquina.</p>
+<div class="fila">
+  <div class="col"><div class="caso" id="caso"></div></div>
+  <div class="col">
+    <div class="tarjeta">
+      <div class="marcador"><div>Usted<br><b id="aciertoUd">0</b></div>
+        <div>El modelo<br><b id="aciertoMq">0</b></div>
+        <div>Jugados<br><b id="jugados">0</b> de 6</div></div>
+      <div id="veredicto" style="margin-top:12px;font-size:.9rem"></div>
+    </div>
+    <div class="pista lila" id="p4">Adivinar con tan poca información es difícil: eso es justo lo que hace un modelo, pero con miles de ejemplos.</div>
+  </div>
+</div></section>
+
+<section id="b5"><span class="paso">Bloque 5</span>
+<h2>Arme un asociado y vea su riesgo</h2>
+<p class="sub">Mueva los controles. El riesgo se recalcula al instante con un modelo entrenado con estos datos.</p>
+<div class="fila">
+  <div class="col" id="controles"></div>
+  <div class="col">
+    <div class="tarjeta" style="text-align:center">
+      <div style="font-size:.85rem;color:var(--suave)">Probabilidad de que se retire</div>
+      <div class="riesgo" id="riesgoVal">—</div>
+      <div class="medidor"><span id="riesgoBarra"></span></div>
+      <div id="riesgoTexto" style="margin-top:10px;font-weight:700"></div>
+    </div>
+    <div class="pista" id="p5"></div>
+  </div>
+</div></section>
+
+<section id="b6"><span class="paso">Bloque 6</span>
+<h2>¿A partir de qué riesgo vale la pena llamar?</h2>
+<p class="sub">Con los 750 asociados que el modelo nunca vio. Cambie el umbral y los costos.</p>
+<div class="fila">
+  <div class="col">
+    <div class="control"><label>Llamar si el riesgo llega a <b id="vUmbral">50 %</b></label>
+      <input type="range" id="umbral" min="5" max="95" step="5" value="50" oninput="recalcular()"></div>
+    <div class="mz" style="margin-top:10px">
+      <div></div><div class="eti" style="justify-content:center">No lo llamamos</div>
+      <div class="eti" style="justify-content:center">Lo llamamos</div>
+      <div class="eti">Se quedó</div>
+      <div class="celda" style="border-color:var(--verde);background:#E9F7D6">
+        <div class="v" style="color:var(--verde)" id="cVN">—</div>
+        <div class="n">Acertamos</div><div class="g">no se iba y no gastamos</div></div>
+      <div class="celda" style="border-color:var(--naranja);background:#FDF0D5">
+        <div class="v" style="color:var(--naranja)" id="cFP">—</div>
+        <div class="n">Llamada de más</div><div class="g">no se iba a ir</div></div>
+      <div class="eti">Se retiró</div>
+      <div class="celda" style="border-color:var(--rojo);background:#FBDCE2">
+        <div class="v" style="color:var(--rojo)" id="cFN">—</div>
+        <div class="n">Se fue sin aviso</div><div class="g">el error caro</div></div>
+      <div class="celda" style="border-color:var(--verde);background:#E9F7D6">
+        <div class="v" style="color:var(--verde)" id="cVP">—</div>
+        <div class="n">Lo detectamos</div><div class="g">a tiempo</div></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="tarjeta">
+      <div class="metrica"><span>De los que avisamos, acertamos</span><b id="mPr">—</b></div>
+      <div class="metrica"><span>De los que se van, detectamos</span><b id="mRe">—</b></div>
+      <div class="metrica"><span>Llamadas que haría el equipo</span><b id="mLl">—</b></div>
+      <div class="metrica" style="border:0"><span>Resultado en dinero</span><b id="mDin">—</b></div>
+      <div style="margin-top:10px;font-size:.84rem;display:flex;gap:10px;flex-wrap:wrap">
+        <label>Costo por llamada <input type="number" id="costo" value="8000" step="1000" min="0" oninput="recalcular()"></label>
+        <label>Valor de retener <input type="number" id="valor" value="150000" step="10000" min="0" oninput="recalcular()"></label>
+      </div>
+    </div>
+    <div class="pista" id="p6"></div>
+  </div>
+</div></section>
+</main>
+<footer>Corporación Unificada Nacional de Educación Superior · CUN<br>
+Sesión 4 · Datos simulados con semilla fija · El riesgo del bloque 5 se calcula con una
+regresión logística entrenada con estos mismos datos (acierta el 84 % de las veces).</footer>
+<script>
+const D = {"prueba": {"p": [0.099, 0.609, 0.528, 0.097, 0.598, 0.331, 0.721, 0.217, 0.035, 0.18, 0.542, 0.736, 0.279, 0.09, 0.077, 0.405, 0.086, 0.598, 0.131, 0.484, 0.375, 0.171, 0.039, 0.775, 0.634, 0.361, 0.507, 0.12, 0.712, 0.064, 0.024, 0.692, 0.364, 0.085, 0.106, 0.038, 0.103, 0.363, 0.028, 0.313, 0.022, 0.573, 0.08, 0.12, 0.295, 0.027, 0.724, 0.399, 0.088, 0.5, 0.43, 0.386, 0.105, 0.21, 0.184, 0.061, 0.25, 0.383, 0.15, 0.184, 0.031, 0.374, 0.345, 0.212, 0.026, 0.292, 0.732, 0.102, 0.288, 0.187, 0.724, 0.061, 0.322, 0.109, 0.243, 0.104, 0.1, 0.135, 0.027, 0.032, 0.14, 0.034, 0.786, 0.324, 0.404, 0.51, 0.317, 0.077, 0.108, 0.226, 0.305, 0.066, 0.048, 0.072, 0.118, 0.106, 0.771, 0.185, 0.108, 0.058, 0.293, 0.478, 0.094, 0.278, 0.069, 0.733, 0.123, 0.528, 0.713, 0.178, 0.07, 0.226, 0.238, 0.232, 0.464, 0.22, 0.042, 0.795, 0.462, 0.099, 0.271, 0.673, 0.08, 0.436, 0.098, 0.05, 0.637, 0.12, 0.706, 0.076, 0.143, 0.122, 0.176, 0.033, 0.042, 0.287, 0.197, 0.293, 0.102, 0.034, 0.151, 0.131, 0.091, 0.269, 0.162, 0.229, 0.726, 0.478, 0.116, 0.198, 0.416, 0.262, 0.083, 0.164, 0.146, 0.028, 0.711, 0.028, 0.3, 0.192, 0.28, 0.38, 0.212, 0.486, 0.704, 0.189, 0.22, 0.338, 0.121, 0.436, 0.212, 0.076, 0.269, 0.1, 0.225, 0.276, 0.354, 0.026, 0.17, 0.699, 0.046, 0.09, 0.228, 0.17, 0.391, 0.031, 0.024, 0.602, 0.326, 0.716, 0.091, 0.153, 0.083, 0.248, 0.543, 0.224, 0.075, 0.08, 0.027, 0.197, 0.24, 0.184, 0.043, 0.689, 0.34, 0.048, 0.103, 0.819, 0.133, 0.03, 0.098, 0.433, 0.1, 0.204, 0.124, 0.048, 0.197, 0.268, 0.391, 0.126, 0.231, 0.134, 0.099, 0.419, 0.261, 0.809, 0.422, 0.161, 0.035, 0.202, 0.028, 0.034, 0.245, 0.659, 0.115, 0.362, 0.302, 0.253, 0.114, 0.316, 0.127, 0.359, 0.381, 0.158, 0.684, 0.107, 0.159, 0.238, 0.167, 0.045, 0.231, 0.223, 0.113, 0.068, 0.345, 0.484, 0.104, 0.234, 0.331, 0.492, 0.025, 0.141, 0.289, 0.278, 0.249, 0.204, 0.435, 0.35, 0.239, 0.225, 0.094, 0.092, 0.4, 0.029, 0.197, 0.276, 0.176, 0.065, 0.405, 0.161, 0.068, 0.152, 0.188, 0.494, 0.202, 0.411, 0.132, 0.109, 0.223, 0.369, 0.438, 0.211, 0.117, 0.044, 0.203, 0.034, 0.303, 0.435, 0.456, 0.158, 0.749, 0.557, 0.105, 0.058, 0.523, 0.068, 0.172, 0.047, 0.13, 0.422, 0.384, 0.047, 0.436, 0.237, 0.233, 0.454, 0.794, 0.191, 0.025, 0.148, 0.019, 0.183, 0.429, 0.26, 0.523, 0.463, 0.254, 0.268, 0.272, 0.422, 0.099, 0.045, 0.444, 0.104, 0.238, 0.086, 0.059, 0.103, 0.15, 0.322, 0.574, 0.242, 0.375, 0.323, 0.539, 0.532, 0.041, 0.084, 0.536, 0.443, 0.426, 0.125, 0.046, 0.176, 0.208, 0.362, 0.233, 0.033, 0.172, 0.186, 0.044, 0.147, 0.043, 0.178, 0.164, 0.297, 0.79, 0.108, 0.526, 0.215, 0.064, 0.305, 0.048, 0.165, 0.19, 0.044, 0.726, 0.121, 0.374, 0.738, 0.243, 0.262, 0.077, 0.11, 0.394, 0.478, 0.471, 0.053, 0.324, 0.219, 0.042, 0.641, 0.128, 0.192, 0.092, 0.115, 0.093, 0.096, 0.25, 0.484, 0.854, 0.249, 0.126, 0.11, 0.107, 0.315, 0.118, 0.334, 0.2, 0.389, 0.046, 0.607, 0.245, 0.361, 0.174, 0.073, 0.615, 0.059, 0.24, 0.381, 0.2, 0.402, 0.583, 0.356, 0.031, 0.308, 0.063, 0.506, 0.2, 0.362, 0.028, 0.862, 0.051, 0.091, 0.04, 0.211, 0.202, 0.638, 0.086, 0.079, 0.232, 0.331, 0.072, 0.06, 0.292, 0.079, 0.103, 0.363, 0.504, 0.068, 0.359, 0.622, 0.04, 0.578, 0.051, 0.533, 0.366, 0.294, 0.095, 0.111, 0.182, 0.284, 0.153, 0.436, 0.088, 0.164, 0.138, 0.192, 0.698, 0.181, 0.265, 0.023, 0.031, 0.165, 0.069, 0.396, 0.248, 0.498, 0.172, 0.249, 0.207, 0.402, 0.063, 0.107, 0.262, 0.33, 0.703, 0.02, 0.095, 0.156, 0.093, 0.307, 0.345, 0.142, 0.04, 0.385, 0.054, 0.166, 0.172, 0.273, 0.075, 0.312, 0.224, 0.535, 0.027, 0.426, 0.188, 0.184, 0.668, 0.464, 0.742, 0.586, 0.338, 0.035, 0.422, 0.304, 0.132, 0.529, 0.062, 0.057, 0.137, 0.097, 0.591, 0.715, 0.808, 0.502, 0.354, 0.077, 0.435, 0.132, 0.193, 0.119, 0.293, 0.123, 0.105, 0.703, 0.135, 0.099, 0.257, 0.163, 0.674, 0.712, 0.093, 0.279, 0.297, 0.183, 0.034, 0.063, 0.123, 0.382, 0.252, 0.058, 0.222, 0.224, 0.121, 0.436, 0.286, 0.175, 0.244, 0.067, 0.429, 0.478, 0.302, 0.104, 0.613, 0.175, 0.301, 0.188, 0.549, 0.032, 0.462, 0.198, 0.091, 0.103, 0.034, 0.1, 0.525, 0.815, 0.218, 0.646, 0.379, 0.052, 0.073, 0.182, 0.213, 0.03, 0.02, 0.599, 0.236, 0.118, 0.025, 0.085, 0.21, 0.098, 0.246, 0.38, 0.46, 0.064, 0.672, 0.801, 0.12, 0.109, 0.288, 0.142, 0.034, 0.136, 0.317, 0.469, 0.083, 0.127, 0.342, 0.209, 0.444, 0.224, 0.287, 0.42, 0.086, 0.298, 0.372, 0.691, 0.128, 0.049, 0.315, 0.202, 0.084, 0.13, 0.71, 0.285, 0.079, 0.149, 0.646, 0.235, 0.273, 0.235, 0.288, 0.188, 0.302, 0.12, 0.307, 0.274, 0.096, 0.117, 0.631, 0.122, 0.049, 0.072, 0.176, 0.056, 0.128, 0.47, 0.15, 0.047, 0.264, 0.014, 0.193, 0.207, 0.765, 0.064, 0.05, 0.601, 0.576, 0.12, 0.124, 0.03, 0.111, 0.537, 0.43, 0.104, 0.246, 0.076, 0.102, 0.034, 0.214, 0.212, 0.028, 0.778, 0.83, 0.098, 0.073, 0.511, 0.219, 0.095, 0.041, 0.251, 0.155, 0.505, 0.05, 0.479, 0.082, 0.097, 0.469, 0.162, 0.287, 0.397, 0.075, 0.229, 0.242, 0.684, 0.176, 0.283, 0.186, 0.08, 0.142, 0.304, 0.305, 0.214, 0.059, 0.562, 0.624, 0.096, 0.195, 0.259, 0.04, 0.091, 0.021, 0.042, 0.139, 0.17, 0.357, 0.16, 0.105, 0.203, 0.127, 0.161, 0.039, 0.238, 0.836, 0.427, 0.123, 0.114, 0.109, 0.082, 0.021, 0.163, 0.146, 0.101, 0.395, 0.537, 0.098, 0.281, 0.083, 0.822, 0.46, 0.186, 0.31, 0.233, 0.301, 0.516, 0.445, 0.324], "y": [0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0]}, "importancia": {"antiguedad_meses": 0.324, "reclamos_ano": 0.321, "productos": 0.101, "usa_app": 0.095, "saldo_millones": 0.072, "edad": 0.062, "canal_Oficina": 0.009, "canal_Corresponsal": 0.008, "canal_App": 0.007}, "tasa_retiro": 0.2643, "linea_base": 0.736, "exactitud": 0.833, "puntos": [[18, 2, 6.9, 0, 1], [71, 1, 7.1, 0, 0], [25, 1, 3.5, 1, 1], [49, 0, 4.1, 0, 1], [66, 0, 9.1, 1, 2], [30, 1, 5.7, 0, 1], [51, 0, 7.4, 0, 1], [99, 0, 3.0, 0, 0], [6, 3, 1.5, 1, 1], [87, 0, 8.2, 0, 0], [75, 1, 1.8, 0, 0], [73, 2, 4.8, 1, 0], [28, 0, 4.5, 1, 1], [55, 2, 2.1, 1, 1], [7, 0, 6.0, 0, 1], [7, 1, 21.5, 1, 2], [86, 1, 2.8, 0, 0], [100, 3, 1.2, 1, 0], [34, 0, 2.1, 0, 1], [39, 1, 10.9, 1, 2], [92, 0, 12.6, 0, 2], [102, 0, 5.6, 0, 0], [6, 1, 18.8, 0, 2], [87, 0, 6.7, 0, 0], [88, 0, 12.0, 0, 2], [3, 0, 3.4, 0, 1], [80, 0, 3.4, 0, 0], [8, 2, 2.9, 0, 1], [57, 1, 4.0, 0, 1], [88, 0, 8.1, 0, 0], [25, 2, 3.2, 1, 1], [99, 0, 3.7, 0, 0], [27, 0, 2.4, 0, 1], [107, 1, 7.3, 0, 0], [98, 1, 6.0, 0, 0], [13, 0, 9.2, 0, 1], [85, 2, 2.9, 0, 0], [100, 0, 5.1, 0, 0], [14, 3, 3.7, 0, 1], [66, 2, 6.4, 0, 0], [8, 1, 2.8, 0, 1], [77, 0, 1.2, 0, 0], [56, 1, 3.2, 0, 1], [104, 3, 2.0, 0, 0], [75, 2, 7.1, 1, 0], [28, 1, 5.1, 0, 1], [90, 1, 2.4, 0, 0], [86, 2, 2.3, 1, 0], [88, 0, 3.9, 0, 0], [56, 1, 4.5, 1, 1], [21, 0, 2.8, 0, 1], [91, 1, 7.0, 0, 0], [110, 1, 13.8, 0, 2], [2, 1, 3.0, 1, 1], [30, 1, 4.7, 1, 1], [115, 1, 5.5, 0, 0], [116, 1, 8.6, 0, 0], [46, 3, 8.5, 1, 1], [63, 2, 11.5, 1, 2], [32, 0, 6.5, 1, 1], [66, 1, 5.6, 1, 0], [59, 2, 6.2, 0, 1], [19, 0, 17.3, 0, 2], [31, 1, 10.4, 0, 2], [76, 1, 6.7, 0, 0], [9, 1, 3.5, 0, 1], [105, 1, 1.9, 0, 0], [112, 1, 4.3, 0, 0], [17, 1, 8.8, 1, 1], [22, 1, 4.6, 1, 1], [113, 0, 3.6, 0, 0], [39, 1, 1.7, 1, 1], [92, 0, 1.7, 0, 0], [7, 2, 3.8, 0, 1], [64, 2, 3.6, 1, 0], [16, 2, 2.8, 0, 1], [39, 0, 6.8, 0, 1], [59, 1, 7.3, 0, 1], [84, 2, 2.8, 0, 0], [74, 1, 0.6, 0, 0], [71, 1, 1.0, 0, 0], [81, 1, 4.2, 0, 0], [71, 1, 4.3, 0, 0], [118, 0, 2.0, 0, 0], [43, 1, 5.5, 0, 1], [58, 0, 7.3, 0, 1], [14, 0, 5.7, 0, 1], [58, 0, 1.4, 0, 1], [47, 0, 15.8, 0, 2], [33, 0, 3.5, 0, 1], [108, 0, 1.8, 0, 0], [38, 1, 12.7, 0, 2], [75, 1, 7.8, 0, 0], [75, 1, 6.4, 0, 0], [15, 1, 3.4, 0, 1], [54, 2, 5.6, 0, 1], [25, 0, 5.5, 0, 1], [63, 1, 2.3, 0, 0], [59, 0, 7.7, 0, 1], [27, 0, 2.9, 0, 1], [24, 0, 6.0, 0, 1], [52, 1, 5.1, 0, 1], [115, 0, 5.5, 0, 0], [50, 1, 2.3, 0, 1], [103, 0, 3.7, 0, 0], [54, 1, 5.5, 0, 1], [95, 0, 9.0, 0, 0], [75, 1, 6.3, 0, 0], [40, 2, 9.2, 1, 2], [28, 0, 4.0, 0, 1], [105, 0, 2.3, 0, 0], [14, 1, 4.0, 0, 1], [86, 1, 4.3, 0, 0], [97, 0, 14.8, 0, 2], [68, 0, 5.3, 0, 0], [14, 2, 2.7, 0, 1], [47, 0, 1.6, 0, 1], [68, 1, 2.6, 0, 0], [48, 0, 1.8, 0, 1], [82, 1, 8.9, 0, 0], [62, 2, 4.2, 1, 0], [89, 2, 2.8, 0, 0], [76, 0, 9.4, 0, 2], [69, 2, 11.7, 0, 2], [83, 0, 6.6, 0, 0], [73, 1, 8.4, 0, 0], [49, 4, 5.1, 1, 1], [114, 3, 9.1, 1, 0], [34, 2, 0.2, 0, 1], [119, 0, 17.1, 0, 2], [71, 3, 5.5, 0, 0], [60, 2, 8.2, 0, 2], [100, 1, 6.3, 0, 0], [20, 0, 2.1, 0, 1], [67, 1, 7.7, 0, 0], [36, 2, 9.2, 1, 1], [119, 1, 12.5, 0, 2], [24, 0, 7.3, 0, 1], [84, 2, 2.2, 0, 0], [11, 1, 3.2, 0, 1], [1, 0, 0.8, 0, 1], [5, 2, 7.2, 1, 1], [94, 1, 2.0, 1, 0], [4, 1, 13.0, 0, 2], [52, 0, 2.8, 0, 1], [89, 2, 4.3, 0, 0], [22, 0, 4.6, 0, 1], [20, 2, 1.4, 0, 1], [86, 1, 5.6, 0, 0], [13, 0, 5.1, 0, 1], [101, 1, 2.6, 0, 0], [28, 2, 4.7, 1, 1], [27, 2, 1.3, 1, 1], [104, 0, 1.4, 0, 0], [80, 1, 2.9, 0, 0], [54, 1, 4.3, 0, 1], [24, 1, 4.1, 0, 1], [118, 2, 10.0, 0, 0], [22, 1, 5.4, 0, 1], [31, 4, 2.7, 1, 1], [99, 1, 9.4, 0, 0], [88, 2, 8.4, 0, 0], [90, 2, 3.6, 0, 0], [110, 1, 3.7, 0, 0], [65, 1, 9.8, 0, 2], [78, 1, 9.1, 0, 2], [117, 0, 5.0, 0, 0], [76, 2, 10.4, 0, 2], [80, 0, 11.0, 0, 2], [69, 1, 10.1, 0, 2], [102, 2, 4.2, 0, 0], [15, 1, 1.9, 0, 1], [22, 3, 5.7, 1, 1], [20, 1, 2.5, 1, 1], [15, 2, 9.7, 1, 1], [93, 2, 1.5, 0, 0], [4, 0, 12.3, 1, 2], [56, 1, 3.7, 1, 1], [22, 0, 10.0, 0, 2], [9, 1, 7.5, 0, 1], [51, 1, 9.8, 1, 2], [106, 0, 4.9, 0, 0], [53, 3, 9.0, 1, 2], [27, 2, 0.5, 1, 1], [56, 0, 3.0, 0, 1], [79, 1, 8.4, 0, 0], [71, 1, 3.1, 0, 0], [45, 1, 10.0, 1, 2], [103, 1, 2.3, 0, 0], [113, 1, 11.7, 1, 2], [14, 0, 5.2, 0, 1], [26, 0, 11.5, 0, 2], [103, 0, 2.9, 0, 0], [80, 2, 3.9, 0, 0], [17, 0, 5.2, 0, 1], [3, 1, 2.5, 0, 1], [41, 0, 5.1, 0, 1], [101, 0, 2.4, 0, 0], [74, 0, 1.6, 0, 0], [108, 4, 2.8, 0, 0], [42, 2, 7.7, 1, 1], [106, 0, 8.6, 0, 0], [71, 2, 9.2, 1, 2], [77, 1, 9.6, 0, 2], [98, 0, 14.8, 0, 2], [25, 0, 5.8, 1, 1], [35, 2, 5.7, 1, 1], [90, 0, 10.4, 0, 2], [57, 1, 3.0, 0, 1], [7, 1, 7.5, 1, 1], [16, 5, 1.3, 1, 1], [16, 2, 7.4, 1, 1], [118, 1, 2.4, 0, 0], [94, 1, 5.3, 0, 0], [51, 0, 2.0, 0, 1], [102, 2, 1.7, 0, 0], [82, 3, 6.2, 1, 0], [109, 2, 11.1, 0, 2], [24, 0, 5.8, 0, 1], [62, 0, 5.9, 0, 0], [21, 1, 0.6, 1, 1], [47, 2, 7.7, 1, 1], [93, 1, 2.9, 0, 0], [109, 0, 18.6, 0, 2], [69, 1, 7.3, 0, 0], [49, 1, 4.4, 1, 1], [57, 1, 4.5, 1, 1], [93, 2, 0.7, 1, 0], [13, 0, 3.9, 0, 1], [2, 0, 2.5, 1, 1], [1, 0, 1.3, 0, 1], [48, 3, 6.0, 1, 1], [108, 1, 11.3, 1, 2], [74, 0, 24.4, 0, 2], [84, 1, 5.6, 0, 0], [69, 0, 6.0, 0, 0], [48, 1, 5.5, 1, 1], [71, 1, 2.3, 0, 0], [23, 1, 9.9, 0, 1], [23, 0, 3.0, 1, 1], [64, 2, 3.6, 0, 0], [18, 2, 5.4, 1, 1], [67, 1, 7.0, 0, 0], [114, 3, 6.6, 1, 0], [105, 2, 5.5, 0, 0], [13, 1, 3.4, 1, 1], [52, 0, 8.8, 0, 2], [116, 2, 5.5, 0, 0], [62, 0, 11.4, 0, 2], [36, 1, 2.0, 0, 1], [63, 0, 7.1, 1, 0], [92, 2, 1.3, 0, 0], [64, 1, 3.1, 0, 0], [93, 1, 3.9, 0, 0], [45, 0, 1.4, 1, 1], [65, 3, 6.5, 1, 0], [112, 0, 5.4, 0, 0], [69, 0, 2.3, 0, 0], [99, 0, 16.6, 0, 2], [102, 3, 1.3, 0, 0], [72, 2, 6.9, 1, 0], [62, 1, 4.4, 0, 0], [29, 0, 6.8, 0, 1], [106, 0, 7.3, 0, 0], [25, 0, 1.0, 1, 1], [119, 0, 1.5, 0, 0], [7, 1, 5.9, 0, 1], [85, 1, 5.4, 0, 0], [25, 0, 5.3, 1, 1], [26, 1, 5.6, 1, 1], [91, 2, 3.6, 0, 0], [10, 5, 11.1, 1, 2], [15, 0, 2.9, 0, 1], [23, 1, 5.3, 1, 1], [12, 1, 7.6, 0, 1], [101, 0, 6.1, 0, 0], [29, 0, 12.2, 0, 2], [72, 0, 7.7, 0, 0], [89, 2, 1.0, 0, 0], [89, 1, 7.9, 1, 0], [1, 0, 4.6, 0, 1], [115, 2, 11.1, 0, 2], [49, 1, 15.0, 0, 2], [73, 1, 5.8, 0, 0], [100, 0, 8.5, 0, 0], [84, 0, 5.2, 0, 0], [82, 3, 6.1, 0, 0], [111, 3, 10.8, 1, 2], [73, 1, 7.4, 0, 0], [117, 1, 1.8, 0, 0], [56, 3, 5.0, 1, 1], [18, 1, 0.4, 1, 1], [91, 0, 8.8, 0, 0], [58, 3, 4.3, 0, 1], [5, 0, 0.9, 0, 1], [99, 3, 7.8, 0, 0], [22, 0, 0.6, 0, 1], [36, 1, 5.7, 1, 1], [73, 0, 9.7, 0, 2], [29, 0, 2.2, 0, 1], [106, 0, 21.5, 0, 2], [101, 1, 3.5, 0, 0], [112, 0, 8.0, 0, 0], [117, 0, 16.2, 0, 2], [102, 2, 5.3, 0, 0], [24, 2, 6.4, 0, 1], [93, 1, 9.9, 0, 2], [110, 0, 1.6, 0, 0], [18, 1, 1.4, 0, 1], [96, 0, 2.0, 0, 0], [73, 0, 0.8, 0, 0], [28, 3, 12.3, 1, 2], [12, 1, 6.2, 0, 1], [88, 0, 8.6, 0, 0], [49, 1, 0.9, 0, 1], [79, 1, 3.7, 0, 0], [88, 2, 5.6, 1, 0], [39, 1, 7.6, 0, 1], [58, 2, 10.1, 0, 2], [112, 1, 7.0, 0, 0]], "segmentos": [{"id": 0, "antig": 90.9, "saldo": 4.52, "retiro": 0.13}, {"id": 1, "antig": 29.54, "saldo": 4.42, "retiro": 0.4}, {"id": 2, "antig": 60.39, "saldo": 13.0, "retiro": 0.25}], "reclamos": {"0": 0.11, "1": 0.246, "2": 0.403, "3": 0.68, "4": 0.8, "5": 1.0, "6": 1.0}, "modelo": {"vars": ["antiguedad_meses", "reclamos_ano", "productos", "usa_app", "saldo_millones"], "media": [59.3471, 1.0044, 2.4747, 0.5933, 6.0119], "escala": [34.3315, 0.9991, 1.1173, 0.4912, 4.2714], "coef": [-1.0792, 1.1363, -0.6681, -0.6659, 0.058], "intercepto": -1.5982, "exactitud": 0.84}, "juego": [{"antig": 100, "recl": 0, "prod": 3, "app": 1, "saldo": 5.1, "edad": 62, "y": 0, "p": 0.02}, {"antig": 96, "recl": 1, "prod": 2, "app": 1, "saldo": 11.9, "edad": 19, "y": 0, "p": 0.13}, {"antig": 39, "recl": 1, "prod": 3, "app": 1, "saldo": 5.1, "edad": 59, "y": 1, "p": 0.22}, {"antig": 53, "recl": 1, "prod": 2, "app": 0, "saldo": 5.8, "edad": 37, "y": 0, "p": 0.37}, {"antig": 1, "recl": 1, "prod": 2, "app": 0, "saldo": 10.6, "edad": 46, "y": 1, "p": 0.62}, {"antig": 63, "recl": 3, "prod": 1, "app": 0, "saldo": 8.4, "edad": 68, "y": 1, "p": 0.82}]};
+const SEC=[["b1","Cuatro preguntas"],["b2","Etapas"],["b3","Los datos"],
+ ["b4","Sea el modelo"],["b5","Arme un asociado"],["b6","El umbral"]];
+const nav=document.getElementById("nav");
+SEC.forEach(([id,t])=>{const b=document.createElement("button");b.textContent=t;b.dataset.id=id;
+ b.onclick=()=>document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});
+ nav.appendChild(b);});
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");
+ nav.querySelectorAll("button").forEach(b=>b.classList.toggle("activo",b.dataset.id===e.target.id));}}),
+ {threshold:.22}).observe && document.querySelectorAll("section").forEach(s=>
+ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");
+ nav.querySelectorAll("button").forEach(b=>b.classList.toggle("activo",b.dataset.id===e.target.id));}}),
+ {threshold:.22}).observe(s));
+
+/* 1 · cuatro preguntas */
+const PREG=[["Descriptiva","¿Qué pasó?","De cada 100 asociados, "+Math.round(D.tasa_retiro*100)+" se retiraron este año.","Saber el tamaño del problema.","#F2A93B"],
+ ["Diagnóstica","¿Por qué pasó?","Con 3 reclamos al año la tasa sube al "+Math.round(D.reclamos["3"]*100)+" %.","Dónde mirar primero.","#7A45B0"],
+ ["Predictiva","¿Qué va a pasar?","A esta persona le calculamos 82 % de riesgo de irse.","A quién prestarle atención.","#2A45C9"],
+ ["Prescriptiva","¿Qué hacemos?","Llamarla esta semana y ofrecerle la app.","Qué hace el equipo el lunes.","#007433"]];
+let abiertas=0;
+document.getElementById("preguntas").innerHTML=PREG.map((p,i)=>
+ '<div class="ficha" id="f'+i+'" role="button" tabindex="0" onclick="abrir('+i+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();abrir('+i+');}"><span class="tag" style="background:'+p[4]+'">'+p[0]+'</span>'+
+ '<h4>'+p[1]+'</h4><div class="cta">Pulse para ver un ejemplo real</div>'+
+ '<div class="oculto"><div class="dato">'+p[2]+'</div><div class="dec"><b>Permite decidir:</b> '+p[3]+'</div></div></div>').join("");
+function abrir(i){const f=document.getElementById("f"+i);if(f.classList.contains("abierta"))return;
+ f.classList.add("abierta");abiertas++;
+ document.getElementById("p1").textContent=abiertas<4
+  ?"Descubiertas "+abiertas+" de 4. Cada pregunta exige más datos que la anterior."
+  :"Las cuatro usan la misma tabla: lo que cambia es la pregunta, no los datos.";}
+
+/* 2 · rueda de etapas */
+const ET=[["Entender el problema","Antes de tocar un dato: ¿qué decisión queremos mejorar?","Si esto se salta, se construye algo que nadie usa.","#F2A93B"],
+ ["Conseguir los datos","Buscar de dónde salen, cuántos hay y qué tan completos están.","Casi siempre están repartidos en varios sistemas.","#2A45C9"],
+ ["Prepararlos","Limpiar, completar y dejarlos en forma de tabla.","Aquí se va la mayor parte del tiempo del proyecto.","#7A45B0"],
+ ["Entrenar","Mostrarle ejemplos resueltos a la máquina.","Es la etapa más corta, aunque parezca la principal.","#007433"],
+ ["Comprobar","Medir con datos que nunca vio y revisar los errores.","Un buen promedio puede esconder un error grave.","#0E8A8A"],
+ ["Usarlo","Ponerlo donde alguien tome decisiones con él.","Un modelo que nadie usa no vale nada.","#13223F"]];
+let fa=0,giro=null;
+function dibujarRueda(){const s=document.getElementById("rueda");s.innerHTML="";
+ const cx=125,cy=125,r=88;
+ ET.forEach((e,i)=>{const a=(-90+i*60)*Math.PI/180,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);
+  const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",i===fa?26:20);
+  c.setAttribute("fill",e[3]);c.setAttribute("opacity",i===fa?1:.4);c.setAttribute("class","fase");
+  c.onclick=()=>{fa=i;clearInterval(giro);giro=null;dibujarRueda();};s.appendChild(c);
+  const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+  t.setAttribute("x",x);t.setAttribute("y",y+5);t.setAttribute("text-anchor","middle");
+  t.setAttribute("fill","#fff");t.setAttribute("font-size","14");t.setAttribute("font-weight","700");
+  t.setAttribute("pointer-events","none");t.textContent=i+1;s.appendChild(t);});
+ const p=document.createElementNS("http://www.w3.org/2000/svg","text");
+ p.setAttribute("x",cx);p.setAttribute("y",cy+4);p.setAttribute("text-anchor","middle");
+ p.setAttribute("fill","#13223F");p.setAttribute("font-size","13");p.setAttribute("font-weight","700");
+ p.textContent="Etapa "+(fa+1)+" de 6";s.appendChild(p);
+ document.getElementById("panelFase").innerHTML='<h3 style="color:'+ET[fa][3]+'">'+ET[fa][0]+
+  '</h3><p style="margin:0 0 8px">'+ET[fa][1]+'</p><div class="pista" style="margin:0">'+ET[fa][2]+'</div>';}
+function siguienteFase(){fa=(fa+1)%6;clearInterval(giro);giro=null;dibujarRueda();}
+dibujarRueda();
+
+/* 3 · nube */
+const COLSEG=["#44337A","#0E8A8A","#E8C020"];let modoColor="nada",minRecl=0;
+const svgN=document.getElementById("nube");
+function dibujarNube(){svgN.innerHTML="";
+ D.puntos.forEach((p,i)=>{const [ant,rec,sal,y,seg]=p;
+  const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("cx",28+(ant/120)*1024);c.setAttribute("cy",238-(sal/32)*216);
+  c.setAttribute("r",4.6);c.setAttribute("class","pt");c.setAttribute("fill","#B8C0CE");
+  c.onclick=()=>verFicha(p);svgN.appendChild(c);});
+ const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+ t.setAttribute("x",540);t.setAttribute("y",255);t.setAttribute("text-anchor","middle");
+ t.setAttribute("font-size","11");t.setAttribute("fill","#6B7890");
+ t.textContent="← menos antigüedad          antigüedad en la cooperativa          más antigüedad →";
+ svgN.appendChild(t);
+ const v=document.createElementNS("http://www.w3.org/2000/svg","text");
+ v.setAttribute("x",10);v.setAttribute("y",14);v.setAttribute("font-size","11");
+ v.setAttribute("fill","#6B7890");v.textContent="↑ saldo";svgN.appendChild(v);
+ aplicar();}
+function aplicar(){const cs=svgN.querySelectorAll(".pt");
+ cs.forEach((c,i)=>{const [ant,rec,sal,y,seg]=D.puntos[i];
+  c.setAttribute("fill",modoColor==="nada"?"#B8C0CE":modoColor==="sup"?(y?"#D1495B":"#9AA6BC"):COLSEG[seg]);
+  c.setAttribute("opacity",rec>=minRecl?1:.07);});}
+function pintar(m){modoColor=m;aplicar();
+ document.getElementById("p3").textContent = m==="nada"
+  ?"Sin color es como llegan los datos: ningún algoritmo sabe todavía quién se fue."
+  :m==="sup"?"Rojo = se retiró. Ese color viene de una columna que alguien tuvo que registrar."
+  :"Estos tres grupos los formó la máquina sola, por parecido, sin saber quién se fue.";}
+function filtrar(){minRecl=+document.getElementById("filtro").value;
+ document.getElementById("vFiltro").textContent=minRecl+" o más";aplicar();}
+function verFicha(p){const [ant,rec,sal,y,seg]=p;
+ document.getElementById("ficha").innerHTML='<b style="color:var(--navy)">Asociado seleccionado</b>'+
+ '<div style="font-size:.9rem;margin-top:7px">Antigüedad: <b>'+ant+' meses</b><br>'+
+ 'Saldo: <b>'+sal.toFixed(1).replace(".",",")+' millones</b><br>'+
+ 'Reclamos en el año: <b>'+rec+'</b><br>Grupo automático: <b>'+seg+'</b><br>'+
+ 'Al final: <b style="color:'+(y?"var(--rojo)":"var(--verde)")+'">'+(y?"se retiró":"siguió")+'</b></div>';}
+dibujarNube();
+
+/* 4 · juegue a ser el modelo */
+let iJuego=0,ptsUd=0,ptsMq=0;
+function mostrarCaso(){const c=D.juego[iJuego];
+ document.getElementById("caso").innerHTML='<b style="color:var(--navy)">Asociado '+(iJuego+1)+' de 6</b>'+
+ '<dl><dt>Antigüedad</dt><dd>'+c.antig+' meses</dd><dt>Reclamos en el año</dt><dd>'+c.recl+'</dd>'+
+ '<dt>Productos contratados</dt><dd>'+c.prod+'</dd><dt>Usa la app</dt><dd>'+(c.app?"sí":"no")+'</dd>'+
+ '<dt>Saldo</dt><dd>'+c.saldo.toFixed(1).replace(".",",")+' millones</dd><dt>Edad</dt><dd>'+c.edad+' años</dd></dl>'+
+ '<div style="margin-top:14px"><button class="accion" onclick="apostar(0)">Se quedó</button> '+
+ '<button class="accion sec" onclick="apostar(1)">Se retiró</button></div>';}
+function apostar(r){const c=D.juego[iJuego];const bienUd=r===c.y;
+ const mq=c.p>=0.5?1:0;if(bienUd)ptsUd++;if(mq===c.y)ptsMq++;iJuego++;
+ document.getElementById("aciertoUd").textContent=ptsUd;
+ document.getElementById("aciertoMq").textContent=ptsMq;
+ document.getElementById("jugados").textContent=iJuego;
+ document.getElementById("veredicto").innerHTML=(bienUd?"<b style='color:var(--verde)'>Acertó.</b> ":
+  "<b style='color:var(--rojo)'>Falló.</b> ")+"En realidad "+(c.y?"se retiró":"siguió")+
+  ". El modelo le daba "+Math.round(c.p*100)+" % de riesgo.";
+ if(iJuego<D.juego.length){mostrarCaso();}
+ else{document.getElementById("caso").innerHTML='<b style="color:var(--navy)">Fin del juego</b>'+
+  '<p style="font-size:.92rem">Usted acertó '+ptsUd+' de 6 y el modelo '+ptsMq+' de 6.</p>'+
+  '<button class="accion sec" onclick="reiniciarJuego()">Jugar otra vez</button>';
+  document.getElementById("p4").textContent=ptsUd>=ptsMq
+   ?"Le fue igual o mejor que a la máquina con seis casos. Con 3 000 la máquina no se cansa ni cambia de criterio."
+   :"La máquina acertó más. No es más lista: vio 2 250 ejemplos antes de responder.";}}
+function reiniciarJuego(){iJuego=0;ptsUd=0;ptsMq=0;
+ ["aciertoUd","aciertoMq","jugados"].forEach(id=>document.getElementById(id).textContent=0);
+ document.getElementById("veredicto").textContent="";mostrarCaso();}
+mostrarCaso();
+
+/* 5 · arme un asociado */
+const M=D.modelo;
+const CTRL=[["antiguedad_meses","Antigüedad (meses)",1,119,24,v=>v+" meses"],
+ ["reclamos_ano","Reclamos en el año",0,6,2,v=>v],
+ ["productos","Productos contratados",1,4,1,v=>v],
+ ["usa_app","Usa la app",0,1,0,v=>v?"sí":"no"],
+ ["saldo_millones","Saldo (millones)",0,25,4,v=>v]];
+document.getElementById("controles").innerHTML=CTRL.map(([k,t,a,b,d])=>
+ '<div class="control"><label>'+t+' <b id="v_'+k+'">'+d+'</b></label>'+
+ '<input type="range" id="c_'+k+'" min="'+a+'" max="'+b+'" value="'+d+'" oninput="calcularRiesgo()"></div>').join("");
+function valores(){const o={};CTRL.forEach(([k])=>o[k]=+document.getElementById("c_"+k).value);return o;}
+function probabilidad(v){let z=M.intercepto;
+ M.vars.forEach((k,i)=>{z+=M.coef[i]*((v[k]-M.media[i])/M.escala[i]);});
+ return 1/(1+Math.exp(-z));}
+function calcularRiesgo(){const v=valores();
+ CTRL.forEach(([k,t,a,b,d,fmt])=>document.getElementById("v_"+k).textContent=fmt(v[k]));
+ const p=probabilidad(v),pc=Math.round(p*100);
+ document.getElementById("riesgoVal").textContent=pc+" %";
+ const barra=document.getElementById("riesgoBarra");barra.style.width=pc+"%";
+ barra.style.background=p<0.35?"var(--verde)":p<0.6?"var(--naranja)":"var(--rojo)";
+ document.getElementById("riesgoTexto").textContent=p>=0.5?"El equipo lo llamaría esta semana":"Seguimiento normal";
+ document.getElementById("riesgoTexto").style.color=p>=0.5?"var(--rojo)":"var(--verde)";
+ let mejor="",dif=0;
+ CTRL.forEach(([k,t,a,b])=>{const alt={...v};alt[k]=k==="reclamos_ano"?Math.max(a,v[k]-1):
+  k==="usa_app"?1:k==="antiguedad_meses"?Math.min(b,v[k]+12):Math.min(b,v[k]+1);
+  const d2=p-probabilidad(alt);if(d2>dif){dif=d2;mejor=t;}});
+ document.getElementById("p5").textContent=dif>0.005
+  ?"Lo que más bajaría este riesgo ahora mismo: "+mejor.toLowerCase()+"."
+  :"Con este perfil el riesgo ya es bajo: ninguna variable lo cambia mucho.";}
+calcularRiesgo();
+
+/* 6 · umbral */
+function recalcular(){const u=+document.getElementById("umbral").value/100;
+ document.getElementById("vUmbral").textContent=Math.round(u*100)+" %";
+ let vn=0,fp=0,fn=0,vp=0;
+ D.prueba.p.forEach((p,i)=>{const y=D.prueba.y[i],pr=p>=u?1:0;
+  if(!y&&!pr)vn++;else if(!y&&pr)fp++;else if(y&&!pr)fn++;else vp++;});
+ [["cVN",vn],["cFP",fp],["cFN",fn],["cVP",vp]].forEach(([id,v])=>
+  document.getElementById(id).textContent=v);
+ const pr=vp+fp?vp/(vp+fp):0,re=vp+fn?vp/(vp+fn):0;
+ document.getElementById("mPr").textContent=Math.round(pr*100)+" %";
+ document.getElementById("mRe").textContent=Math.round(re*100)+" %";
+ document.getElementById("mLl").textContent=vp+fp;
+ const costo=+document.getElementById("costo").value||0,valor=+document.getElementById("valor").value||0;
+ const neto=vp*0.5*valor-(vp+fp)*costo;
+ document.getElementById("mDin").textContent=(neto>=0?"+":"−")+"$"+
+  Math.abs(Math.round(neto)).toLocaleString("es-CO");
+ document.getElementById("p6").textContent=u>=0.75
+  ?"Umbral alto: pocas llamadas, pero "+fn+" personas se van sin que nadie las contacte."
+  :u<=0.25?"Umbral bajo: "+(vp+fp)+" llamadas, muchas a gente que no pensaba irse."
+  :"Pruebe con 30 % y con 70 % y compare el dinero: ahí se ve que el umbral es una decisión de negocio.";}
+recalcular();
+</script>
+</body></html>

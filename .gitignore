@@ -1,0 +1,21 @@
+# Jupyter y Python
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+venv/
+
+# Archivos que generan los cuadernos
+*.parquet
+*.joblib
+spark-warehouse/
+metastore_db/
+derby.log
+registro_predicciones.csv
+
+# Claves
+.env
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini

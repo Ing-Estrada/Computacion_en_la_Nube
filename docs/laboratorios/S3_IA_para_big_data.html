@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio · Sesión 3 · IA para big data · CUN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Nunito:ital,wght@0,500;0,600;0,700;0,800;1,500;1,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Identidad institucional CUN (cun.edu.co): verde #007433, lima #91DC00, azul marino #0C2340; acentos del sitio: azul #3654C7, naranja #F75200, morado #822DA4 */
+    --primary:#007433; --lime:#91DC00; --green:#3654C7; --orange:#F75200; --purple:#822DA4; --red:#D61818;
+    --title:#0C2340; --body:#243247; --muted:#4A5668; --bg:#F8F8F8; --border:#E1E5EA;
+    --callout:#EEF9D8; --tag:#E6F2EA; --white:#FFFFFF; --shadow:0 2px 10px rgba(12,35,64,.10);
+    --head:'Montserrat',Arial,sans-serif; --sub:'Montserrat',Arial,sans-serif; --text:'Nunito','Montserrat',Arial,sans-serif; --mono:'JetBrains Mono',Consolas,'Courier New',monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--body);font-family:var(--text);font-size:17px;font-weight:600;line-height:1.65}
+  h1{font-family:var(--head);font-weight:900;color:var(--title);margin:0 0 .4em;line-height:1.14;letter-spacing:-.015em;font-size:2.45rem}
+  h2{font-family:var(--sub);font-weight:800;color:var(--title);margin:0 0 .45em;line-height:1.2;font-size:1.75rem}
+  h3,h4{font-family:var(--sub);font-weight:700;color:var(--title);margin:0 0 .4em;line-height:1.25}
+  h3{font-size:1.15rem}
+  p{margin:.4em 0 .9em}
+  a{color:var(--primary)}
+  code{font-family:var(--mono);background:#EEF0EA;padding:1px 5px;border-radius:4px;font-size:.92em}
+  pre{background:#1E2433;color:#E8ECF5;padding:14px 16px;border-radius:8px;overflow:auto;font-size:.88em;line-height:1.45}
+  pre .k{color:#8FD3FF}pre .s{color:#F6C177}pre .c{color:#8B96A8;font-style:italic}
+
+  /* banda superior CUN */
+  .band{background:#fff;color:var(--title);padding:14px 0;border-bottom:6px solid var(--primary);position:relative}
+  .band::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:linear-gradient(90deg,var(--primary) 0 55%,var(--lime) 55% 100%)}
+  .band .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .band img{height:62px;width:auto;display:block}
+  .band .sep{width:1px;height:54px;background:var(--border)}
+  .band .kicker{font-family:var(--sub);font-weight:700;letter-spacing:.14em;font-size:.72rem;color:var(--primary)}
+  .band .ttl{font-family:var(--sub);font-weight:800;font-size:1.25rem;color:var(--title);line-height:1.15}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+  /* navegación */
+  nav.toc{position:sticky;top:0;z-index:20;background:rgba(245,246,241,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--border)}
+  nav.toc .wrap{display:flex;gap:6px;flex-wrap:wrap;padding:8px 22px}
+  nav.toc a{font-family:var(--sub);font-size:.72rem;font-weight:700;letter-spacing:.04em;text-decoration:none;color:var(--title);background:#fff;border:1px solid var(--border);padding:6px 10px;border-radius:999px}
+  nav.toc a:hover{background:var(--lime);border-color:var(--lime)}
+
+  section.lab{padding:46px 0 10px}
+  .kick{font-family:var(--sub);font-weight:700;letter-spacing:.14em;font-size:.76rem;color:var(--primary);margin-bottom:6px}
+  .lead{font-size:1.08rem;color:var(--body);max-width:920px}
+  .frase{display:flex;gap:12px;align-items:flex-start;background:var(--title);color:#fff;border-radius:10px;padding:12px 16px;margin:10px 0 16px;font-size:1.05rem}
+  .frase b{font-family:var(--sub);font-weight:800;color:var(--lime);white-space:nowrap}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .anim-in>*{opacity:0;animation:fadeUp .45s ease forwards}
+  button.play::before{content:"▶ ";font-size:.8em}
+  
+  .ejbox{background:#FFF7E8;border:1px solid #F7D9A8;border-radius:10px;padding:12px 16px;margin:12px 0;color:var(--title)}
+  .ejbox b{color:#C24300;font-family:var(--sub)}
+  .gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+  .gloss div{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.95rem}
+  .gloss b{display:block;color:var(--primary);font-family:var(--sub)}
+  .howto{background:#fff;border-left:4px solid var(--lime);padding:10px 14px;margin:10px 0 14px;font-size:.98rem;color:var(--title);border-radius:0 8px 8px 0}
+  .howto strong{color:var(--primary)}
+
+  .card{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:20px 22px;position:relative;margin:18px 0}
+  .card::before{content:"";position:absolute;left:14px;right:14px;top:0;height:3px;background:var(--primary);border-radius:0 0 3px 3px}
+  .card.green::before{background:var(--green)} .card.orange::before{background:var(--orange)} .card.purple::before{background:var(--purple)}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .callout{background:var(--callout);border-radius:10px;padding:14px 18px 14px 56px;position:relative;margin:16px 0;color:var(--title)}
+  .callout::before{content:"";position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--primary);
+    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zm2 13h-4v-1.1l-.7-.5A5 5 0 1 1 17 10a5 5 0 0 1-2.3 4.2l-.7.5V15z'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zm2 13h-4v-1.1l-.7-.5A5 5 0 1 1 17 10a5 5 0 0 1-2.3 4.2l-.7.5V15z'/></svg>") center/contain no-repeat}
+  .defbox{background:var(--tag);border-radius:10px;padding:14px 18px;color:var(--title);font-size:1.02rem}
+  .tag{display:inline-block;font-family:var(--sub);font-weight:700;font-size:.72rem;letter-spacing:.08em;color:#fff;background:var(--primary);padding:4px 10px;border-radius:6px;margin-bottom:8px}
+  .tag.green{background:var(--green)} .tag.orange{background:var(--orange)} .tag.purple{background:var(--purple)}
+  .label{font-family:var(--sub);font-weight:700;letter-spacing:.12em;font-size:.72rem;color:var(--primary);margin:10px 0 4px}
+  .label.o{color:#C24300} .label.b{color:var(--primary)}
+  .src{font-size:.86rem;color:var(--muted);margin-top:12px;padding-top:8px;border-top:1px dashed var(--border)}
+
+  /* controles */
+  .ctrl{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin:10px 0 14px;padding:12px 14px;background:#F9FAF6;border:1px dashed var(--border);border-radius:10px}
+  .ctrl label{font-family:var(--sub);font-weight:700;font-size:.8rem;color:var(--title);display:flex;align-items:center;gap:10px}
+  input[type=range]{accent-color:var(--primary);width:180px}
+  .lime{color:var(--primary);background:var(--lime);padding:0 6px;border-radius:4px}
+  select,button{font-family:var(--sub);font-weight:700;font-size:.82rem;border-radius:8px;border:1px solid var(--border);padding:8px 12px;background:#fff;color:var(--title);cursor:pointer}
+  button.pri{background:var(--primary);color:#fff;border-color:var(--primary)}
+  button.pri:hover{background:#005C28}
+  button.sec:hover{background:var(--tag)}
+  .val{font-family:var(--sub);font-weight:800;color:var(--primary);min-width:3ch;display:inline-block;text-align:right}
+  .big{font-family:var(--head);font-weight:800;font-size:2.1rem;letter-spacing:-.01em;color:var(--primary);line-height:1;font-variant-numeric:tabular-nums}
+  .stat{display:flex;flex-direction:column;gap:2px}
+  .stat small{color:var(--muted);font-size:.85rem}
+  svg text{font-family:var(--sub);font-weight:600}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;color:var(--body);margin-top:6px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  table{border-collapse:collapse;width:100%;font-size:.98rem;background:#fff}
+  th{background:var(--primary);color:#fff;font-family:var(--sub);font-weight:700;font-size:.8rem;text-align:left;padding:9px 10px}
+  td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  td:first-child{font-weight:700;color:var(--title)}
+  .step{display:flex;gap:14px;align-items:flex-start;margin:10px 0}
+  .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-family:var(--sub);font-weight:800}
+  .num.g{background:var(--green)} .num.o{background:var(--orange)} .num.p{background:var(--purple)}
+  .ok{color:var(--primary);font-weight:700} .bad{color:var(--red);font-weight:700}
+  .fb{margin-top:8px;font-size:.95rem;display:none}
+  footer{background:var(--title);color:#C9D1E3;padding:30px 0;margin-top:50px;font-size:.9rem;border-top:6px solid var(--lime)}
+  footer a{color:#fff}
+  .pill{display:inline-block;background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:.8rem;margin:2px 4px 2px 0;color:var(--title)}
+  .mini{font-size:.9rem;color:var(--muted)}
+  @media print{nav.toc{display:none}}
+
+  /* --- Movimiento e interacción (v2) --- */
+  html{scroll-behavior:smooth}
+  #pbar{position:fixed;top:0;left:0;height:4px;width:0;z-index:60;background:linear-gradient(90deg,var(--primary),var(--lime));border-radius:0 3px 3px 0}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .55s cubic-bezier(.2,.7,.3,1),transform .55s cubic-bezier(.2,.7,.3,1)}
+  .reveal.on{opacity:1;transform:none}
+  .card{transition:box-shadow .25s ease,transform .25s ease}
+  .card:hover{box-shadow:0 10px 26px rgba(12,35,64,.15);transform:translateY(-2px)}
+  button{transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
+  button:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(12,35,64,.16)}
+  button:active{transform:translateY(0) scale(.96)}
+  button.pri{box-shadow:0 2px 8px rgba(0,116,51,.28)}
+  button.pri:hover{box-shadow:0 6px 14px rgba(0,116,51,.32)}
+  nav.toc a{transition:background .18s,color .18s,border-color .18s,transform .18s}
+  nav.toc a:hover{transform:translateY(-1px)}
+  nav.toc a.act{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .gloss div,.ejbox,.howto,.callout{transition:transform .2s ease,box-shadow .2s ease}
+  .gloss div:hover{transform:translateY(-2px)}
+  .resumen li{margin:6px 0;padding:7px 10px;border-radius:9px;transition:background .2s ease,transform .2s ease}
+  .resumen li:hover{background:var(--callout);transform:translateX(5px)}
+  .resumen li::marker{color:var(--primary);font-family:var(--sub);font-weight:800}
+  @keyframes nudge{0%,100%{box-shadow:0 2px 8px rgba(0,116,51,.28)}50%{box-shadow:0 0 0 7px rgba(145,220,0,.35)}}
+  button.pri.nudge{animation:nudge 1.6s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .card,button,nav.toc a,.gloss div,.resumen li{transition:none}
+    button.pri.nudge{animation:none}
+  }
+  </style>
+</head>
+<body>
+
+<!-- ============ BANDA SUPERIOR ============ -->
+<div class="band">
+  <div class="wrap">
+    <img src="data:image/png;base64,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" alt="CUN · Corporación Unificada Nacional de Educación Superior · 40 años">
+    <div class="sep"></div>
+    <div>
+      <div class="kicker">NUBE PARA SISTEMAS INTELIGENTES · SESIÓN 3 · LABORATORIO INTERACTIVO</div>
+      <div class="ttl">IA para big data: procesamiento distribuido con Apache Spark</div>
+    </div>
+  </div>
+</div>
+<nav class="toc"><div class="wrap">
+  <a href="#intro">Inicio</a><a href="#escala">1 · Escala</a><a href="#vocab">2 · Vocabulario</a><a href="#ram">3 · RAM vs disco</a>
+  <a href="#paralelo">4 · Paralelo</a><a href="#mapreduce">5 · MapReduce</a><a href="#particiones">6 · Particiones</a>
+  <a href="#shuffle">7 · Shuffle</a><a href="#escalar">8 · Escalar</a><a href="#fallos">9 · Fallos</a><a href="#spark">10 · Spark</a>
+  <a href="#lagos">11 · Dónde viven los datos</a><a href="#resumen">Resumen</a>
+</div></nav>
+
+<!-- ============ INTRO ============ -->
+<section class="lab" id="intro"><div class="wrap">
+  <div class="kick">LABORATORIO · CÓMO USARLO</div>
+  <h1>Big data explicado con dibujos que se mueven</h1>
+  <p class="lead">Aquí no hay que programar. En cada módulo usted mueve un control o pulsa «Reproducir», mira lo que pasa y lee una explicación corta. Son los mismos conceptos de la presentación y del cuaderno de Colab, pero animados.</p>
+  <div class="frase"><b>La idea de toda la sesión:</b><span>cuando los datos son demasiados para un solo computador, se reparten entre muchos computadores que trabajan a la vez. Todo lo demás (Spark, MapReduce, particiones, shuffle) son detalles de cómo se hace ese reparto.</span></div>
+  <div class="grid g3">
+    <div class="card"><span class="tag">RESULTADO 1</span><h3>Explicar big data</h3><p>Qué es, cuándo empieza y por qué una sola máquina deja de ser suficiente.</p></div>
+    <div class="card green"><span class="tag green">RESULTADO 2</span><h3>Entender el reparto del trabajo</h3><p>Paralelo, distribuido, particiones, MapReduce y <em>shuffle</em>, viendo cómo ocurren.</p></div>
+    <div class="card purple"><span class="tag purple">RESULTADO 3</span><h3>Decidir cómo crecer</h3><p>Escalamiento vertical u horizontal, tolerancia a fallos y los servicios de la nube.</p></div>
+  </div>
+  <div class="card">
+    <h3>Cinco palabras para empezar (sin tecnicismos)</h3>
+    <div class="gloss">
+      <div><b>Computador o máquina</b>En este laboratorio son lo mismo. En la nube se alquilan por horas.</div>
+      <div><b>Núcleo</b>Cada «trabajador» dentro de un computador. Un portátil tiene 4 u 8; Colab presta 2.</div>
+      <div><b>Clúster</b>Un equipo de computadores conectados que trabajan juntos, como una cuadrilla.</div>
+      <div><b>Partición</b>Un trozo del archivo. Se parte el archivo para que cada trabajador tome un trozo.</div>
+      <div><b>Spark</b>El programa que reparte el trabajo entre los computadores y junta los resultados.</div>
+    </div>
+  </div>
+  <div class="callout"><strong>Sugerencia:</strong> recorra los módulos en orden y pulse siempre el botón verde «Reproducir» o «Iniciar» de cada uno. Al final encontrará un resumen de ocho frases para llevar.</div>
+  <div class="callout"><strong>Cómo se usa en esta sesión:</strong> <b>antes de la clase</b>, el módulo 2 (las doce palabras, unos 15 minutos); <b>en clase</b>, el docente muestra los módulos 4 y 5 durante la explicación; <b>después de la clase</b>, los módulos 5 a 11 y el resumen (unos 25 minutos). <b>Evidencia para el aula virtual:</b> en máximo tres líneas, la explicación con sus palabras del módulo que más le haya costado entender.</div>
+</div></section>
+
+<!-- ============ 1 ESCALA ============ -->
+<section class="lab" id="escala"><div class="wrap">
+  <div class="kick">MÓDULO 1 · ¿CUÁNTO ES «MUCHO»?</div>
+  <h2>La escala de los datos</h2>
+  <p class="lead">Los datos se miden en <strong>bytes</strong>: un byte guarda más o menos una letra. Mil bytes son un kilobyte (un párrafo corto); mil kilobytes, un megabyte (una foto de celular); y así sucesivamente: cada escalón es mil veces el anterior.</p>
+  <div class="ejbox"><b>Ejemplo para ubicarse:</b> la tabla de la práctica, con un millón de ventas de café, pesa unos 6 megabytes: cabe en un celular. Un supermercado grande que guarde todas sus ventas de diez años puede llegar a varios terabytes. El laboratorio de física CERN guarda un exabyte: un millón de terabytes. Ningún computador solo puede con eso.</div>
+  <div class="frase"><b>En una frase:</b><span>big data empieza donde los datos ya no caben en un solo computador.</span></div>
+  <div class="card">
+    <div class="howto"><strong>Cómo usarlo:</strong> pulse «Reproducir» o arrastre el deslizador. La escalera se ilumina hasta el tamaño elegido y, a la derecha, aparece un objeto conocido de ese tamaño y la herramienta adecuada. Observe en qué escalón la recomendación pasa de «Excel» a «base de datos» y luego a «Spark».</div>
+    <div class="ctrl">
+      <button class="pri play" id="escPlay">Reproducir: de una letra al CERN</button>
+      <label>Tamaño de los datos <input type="range" id="escSlider" min="0" max="18" step="0.1" value="6.8"></label>
+      <span id="escTxt" class="val" style="min-width:12ch;text-align:left"></span>
+    </div>
+    <div class="grid g2">
+      <div>
+        <svg id="escSvg" viewBox="0 0 520 250" width="100%" aria-label="Escalera de prefijos"></svg>
+      </div>
+      <div>
+        <div class="label">QUÉ CABE AHÍ</div>
+        <div id="escCabe" class="defbox"></div>
+        <div class="label o">QUÉ HERRAMIENTA CONVIENE</div>
+        <div id="escTool"></div>
+        <p class="mini">Regla práctica de la clase: si cabe en la memoria de un computador, pandas (o Excel, si no pasa de 1 048 576 filas); si solo cabe en su disco, una base de datos; si no cabe en ningún computador, big data con Spark.</p>
+      </div>
+    </div>
+    <p class="src">Fuentes: NIST, <em>Metric (SI) prefixes</em>; CERN (2025), un exabyte de datos del LHC; Microsoft, límite de 1 048 576 filas de Excel. Los ejemplos cotidianos son aproximados.</p>
+  </div>
+</div></section>
+
+<!-- ============ 2 VOCABULARIO ============ -->
+<section class="lab" id="vocab"><div class="wrap">
+  <div class="kick">MÓDULO 2 · LAS DOCE PALABRAS</div>
+  <h2>Las doce palabras, una por una</h2>
+  <p class="lead">Pulse cada palabra. El dibujo se construye solo, pieza por pieza, para que vea de qué está hecho el concepto.</p>
+  <div class="frase"><b>En una frase:</b><span>si entiende estas doce palabras, puede leer cualquier diagrama de big data aunque nunca programe.</span></div>
+  <div class="card">
+    <div class="howto"><strong>Cómo usarlo:</strong> pulse cada término en orden. Lea primero la definición, luego el ejemplo cotidiano y por último mire la imagen: está construida con los mismos datos de la práctica (ventas de café del Huila), para que reconozca el concepto cuando aparezca en el cuaderno.</div>
+    <div id="vocabBtns" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
+    <div class="grid g2">
+      <div>
+        <h3 id="vTerm"></h3>
+        <div class="label">QUÉ ES</div><div id="vDef" class="defbox"></div>
+        <div class="label o">EJEMPLO DE LA VIDA DIARIA</div><p id="vEj"></p>
+        <p><strong>En inglés:</strong> <span id="vEn" style="color:var(--primary)"></span></p>
+      </div>
+      <div>
+        <div class="label b">EN UNA IMAGEN</div>
+        <div id="vPic" style="background:#F9FAF6;border:1px solid var(--border);border-radius:10px;min-height:220px;display:grid;place-items:center;padding:10px"></div>
+        <div class="callout" id="vComo"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 3 RAM vs DISCO ============ -->
+<section class="lab" id="ram"><div class="wrap">
+  <div class="kick">MÓDULO 3 · MEMORIA RAM Y DISCO</div>
+  <h2>El mesón y la bodega: por qué Spark trabaja en memoria</h2>
+  <p class="lead">La RAM es el mesón de la cocina: pequeño, pero todo está a la mano. El disco es la bodega: cabe mucho, pero hay que ir a buscarlo. Spark cocina en el mesón; el sistema anterior (Hadoop) bajaba a la bodega en cada paso de la receta.</p>
+  <div class="ejbox"><b>Ejemplo cotidiano:</b> cuando usted abre un documento de Word, el computador lo copia del disco a la memoria para que pueda escribir rápido. Si se va la luz sin guardar, lo que estaba en la memoria se pierde; lo guardado en el disco sigue ahí. Spark aprovecha esa rapidez de la memoria: carga los datos una vez y hace todos los cálculos sin volver al disco.</div>
+  <div class="frase"><b>En una frase:</b><span>Spark es rápido porque mantiene los datos en la memoria mientras trabaja.</span></div>
+  <div class="card purple">
+    <div class="howto"><strong>Cómo usarlo:</strong> un trabajo con datos tiene varios pasos, como una receta: leer los datos, quedarse con los que interesan, agruparlos y sacar conclusiones. Elija cuántos pasos tiene y pulse «Iniciar carrera». Las dos barras hacen el mismo trabajo; la de arriba busca los datos en la memoria y la de abajo en el disco. Cada rayita vertical es un paso. Compare quién termina primero.</div>
+    <div class="ctrl">
+      <label>Pasos de la receta <input type="range" id="ramEtapas" min="1" max="8" value="4"> <span class="val" id="ramEtapasV">4</span></label>
+      <button class="pri" id="ramGo">Iniciar carrera</button>
+      <button class="sec" id="ramReset">Reiniciar</button>
+    </div>
+    <svg id="ramSvg" viewBox="0 0 700 170" width="100%"></svg>
+    <div class="grid g2" style="margin-top:8px">
+      <div class="defbox"><strong>Cómo leerlo:</strong> en cada paso de la receta hay que consultar los datos. Ir al disco es mucho más lento que tenerlos en la memoria, así que con más pasos la diferencia crece. Aquí suponemos que el disco es 20 veces más lento (en la realidad puede ser bastante más). Por eso, en la práctica de Colab, contar un millón de ventas tarda menos de un segundo.</div>
+      <div class="callout"><strong>Es como…</strong> cocinar con los ingredientes en el mesón (RAM) frente a bajar a la bodega (disco) por cada ingrediente, en cada paso de la receta.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 4 PARALELO ============ -->
+<section class="lab" id="paralelo"><div class="wrap">
+  <div class="kick">MÓDULO 4 · PROCESAMIENTO EN PARALELO</div>
+  <h2>Muchas manos: ¿cuánto se gana trabajando a la vez?</h2>
+  <p class="lead">Contar ocho cajas de café una persona sola toma ocho turnos. Cuatro personas, dos turnos cada una. Pero alguien tiene que repartir las cajas al principio y sumar los totales al final, y eso no se puede repartir.</p>
+  <div class="frase"><b>En una frase:</b><span>más núcleos ayudan, pero nunca dividen el tiempo exactamente, porque coordinar también cuesta.</span></div>
+  <div class="card">
+    <h3>Una persona contra cuatro</h3>
+    <div class="howto"><strong>Cómo usarlo:</strong> pulse «Iniciar conteo». Arriba, una sola persona cuenta las ocho cajas. Abajo, cuatro personas cuentan dos cajas cada una. Fíjese en el reloj: el grupo no termina en la cuarta parte del tiempo, porque antes hay que repartir las cajas y después juntar los totales (franjas naranjas).</div>
+    <div class="ctrl"><button class="pri play" id="rcGo">Iniciar conteo</button><button class="sec" id="rcReset">Reiniciar</button><span id="rcMsg" style="font-weight:700;color:var(--title)"></span></div>
+    <svg id="rcSvg" viewBox="0 0 760 250" width="100%"></svg>
+  </div>
+</div></section>
+
+<!-- ============ 5 MAPREDUCE ============ -->
+<section class="lab" id="mapreduce"><div class="wrap">
+  <div class="kick">MÓDULO 5 · DIVIDE Y VENCERÁS</div>
+  <h2>MapReduce: dividir, contar, juntar</h2>
+  <p class="lead">Es la receta que usa Google desde 2004 y que Spark sigue usando: partir el trabajo, que cada máquina cuente lo suyo y luego juntar los resultados por grupo.</p>
+  <div class="frase"><b>En una frase:</b><span>map es «cada uno cuenta su parte»; reduce es «se suman las partes de cada grupo».</span></div>
+  <div class="ejbox"><b>Ejemplo cotidiano:</b> en unas elecciones, cada mesa cuenta sus propios votos (eso es <em>map</em>). Luego las actas se llevan a la Registraduría y se ordenan por candidato (<em>shuffle</em>). Por último se suman los votos de cada candidato (<em>reduce</em>). Nadie cuenta los millones de votos de una sola vez y, aun así, el resultado sale en pocas horas.</div>
+  <div class="card">
+    <div class="howto"><strong>Cómo usarlo:</strong> pulse «Reproducir todo» y observe los cinco pasos (o avance uno por uno con «Siguiente paso»). En el paso 3 verá los kilos viajar desde cada máquina hasta la máquina de su municipio. Los datos son los mismos del ejemplo de clave‑valor de la presentación: seis ventas de café que terminan en tres totales (Pitalito 250 kg, Garzón 155 kg, Neiva 40 kg). En cada paso, lea la explicación del recuadro azul antes de avanzar.</div>
+    <div class="ctrl">
+      <button class="pri play" id="mrPlay">Reproducir todo</button>
+      <button class="sec" id="mrNext">Siguiente paso</button>
+      <button class="sec" id="mrReset">Reiniciar</button>
+      <span id="mrStep" style="font-family:var(--sub);font-weight:700;color:var(--title)"></span>
+    </div>
+    <svg id="mrSvg" viewBox="0 0 760 330" width="100%"></svg>
+    <div class="grid g2" style="margin-top:6px">
+      <div id="mrExpl" class="defbox"></div>
+      <div class="callout"><strong>Es como…</strong> un escrutinio: cada mesa cuenta sus votos (<em>map</em>), las actas se agrupan por candidato (<em>shuffle</em>) y la Registraduría suma los totales (<em>reduce</em>). En el cuaderno, esto es <code>groupBy("municipio").agg(sum("kilos"))</code>.</div>
+    </div>
+    <p class="src">Fuente: Dean, J., &amp; Ghemawat, S. (2008). MapReduce: Simplified data processing on large clusters. <em>Communications of the ACM, 51</em>(1). https://doi.org/10.1145/1327452.1327492</p>
+  </div>
+</div></section>
+
+<!-- ============ 6 PARTICIONES ============ -->
+<section class="lab" id="particiones"><div class="wrap">
+  <div class="kick">MÓDULO 6 · PARTICIONES Y TAREAS</div>
+  <h2>¿En cuántos trozos partir el archivo?</h2>
+  <p class="lead">Un archivo grande se parte en trozos (particiones). Cada núcleo toma un trozo, lo procesa y pide el siguiente, como cajeros atendiendo una fila.</p>
+  <div class="frase"><b>En una frase:</b><span>pocos trozos dejan trabajadores sin hacer nada; demasiados trozos hacen perder tiempo repartiendo.</span></div>
+  <div class="ejbox"><b>Ejemplo cotidiano:</b> hay que revisar 96 exámenes entre 4 profesores. Si se hacen 8 paquetes de 12, cada profesor revisa 2 paquetes y todos terminan a la vez. Si se hacen solo 3 paquetes, un profesor se queda mirando. Si se hacen 96 paquetes de uno, se pierde mucho tiempo entregando y recibiendo cada examen.</div>
+  <div class="card orange">
+    <div class="howto"><strong>Cómo usarlo:</strong> cada fila es un trabajador (núcleo) y cada bloque de color, un paquete (partición) que está revisando; P1 es el paquete 1, P2 el paquete 2, etc. Empiece con 4 trabajadores y 8 paquetes y pulse «Reproducir». Luego pruebe 3 paquetes (un trabajador queda sin trabajo: franja gris) y 32 paquetes (se nota el tiempo perdido entregando cada uno). La línea roja marca cuándo termina el último.</div>
+    <div class="ctrl">
+      <button class="pri play" id="ptPlay">Reproducir</button>
+      <label>Trabajadores (núcleos) <input type="range" id="ptC" min="1" max="8" value="4"> <span class="val" id="ptCV">4</span></label>
+      <label>Paquetes (particiones) <input type="range" id="ptP" min="1" max="32" value="8"> <span class="val" id="ptPV">8</span></label>
+    </div>
+    <svg id="ptSvg" viewBox="0 0 760 260" width="100%"></svg>
+    <div class="grid g3" style="margin-top:8px">
+      <div class="stat"><span class="big" id="ptTime"></span><small>minutos hasta terminar</small></div>
+      <div class="stat"><span class="big" id="ptIdle"></span><small>minutos de trabajadores sin hacer nada</small></div>
+      <div class="stat"><span class="big" id="ptRec"></span><small>diagnóstico</small></div>
+    </div>
+    <div class="callout"><strong>Regla práctica:</strong> entre 2 y 4 paquetes por trabajador suele funcionar bien. En el cuaderno de Colab, el extra A muestra en cuántos paquetes está la tabla y la reparte en 8.</div>
+  </div>
+</div></section>
+
+<!-- ============ 7 SHUFFLE ============ -->
+<section class="lab" id="shuffle"><div class="wrap">
+  <div class="kick">MÓDULO 7 · SHUFFLE</div>
+  <h2>Shuffle: cuando los datos tienen que viajar</h2>
+  <p class="lead">Para sumar por municipio, todas las ventas de Pitalito deben terminar en la misma máquina. Ese «cambio de puesto» de los datos por la red se llama <em>shuffle</em>, y es lo más lento de todo el proceso.</p>
+  <div class="frase"><b>En una frase:</b><span>mover datos por la red cuesta más que sumarlos; por eso Spark suma primero en cada máquina y mueve lo menos posible.</span></div>
+  <div class="ejbox"><b>Ejemplo cotidiano:</b> en un colegio hay que saber cuántos estudiantes viven en cada barrio. Opción 1: todos los estudiantes de todos los salones salen al patio y se agrupan por barrio (mucho movimiento). Opción 2: cada salón cuenta primero sus estudiantes por barrio y solo un representante lleva el número al patio (poco movimiento). Spark hace la opción 2 automáticamente.</div>
+  <div class="card">
+    <div class="howto"><strong>Cómo usarlo:</strong> cada cuadrito es una venta; la letra dice de qué municipio es (P = Pitalito, G = Garzón, N = Neiva). Pulse «Ejecutar» y cuente cuántos cuadritos cruzan la franja «RED»: viajan las 12 ventas, una por una (opción 1 del ejemplo). Pulse «Reiniciar», marque la casilla «Contar primero en cada máquina» y ejecute otra vez: cada máquina envía un solo paquete por municipio con su subtotal, 9 en total (opción 2).</div>
+    <div class="ctrl">
+      <label><input type="checkbox" id="shComb"> Contar primero en cada máquina y enviar solo el subtotal</label>
+      <button class="pri play" id="shGo">Ejecutar</button>
+      <button class="sec" id="shReset">Reiniciar</button>
+    </div>
+    <svg id="shSvg" viewBox="0 0 760 300" width="100%"></svg>
+    <div class="grid g2" style="margin-top:6px">
+      <div class="stat"><span class="big" id="shCount">0</span><small>paquetes que viajaron por la red</small></div>
+      <div class="defbox" id="shExpl">P = Pitalito, G = Garzón, N = Neiva. Si cada venta viaja sola, la red se congestiona. Si cada máquina cuenta primero y envía solo subtotales, viajan menos paquetes y todo termina antes. En el paso 5 del cuaderno, Spark lo hace sin que usted se lo pida.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 8 ESCALAR ============ -->
+<section class="lab" id="escalar"><div class="wrap">
+  <div class="kick">MÓDULO 8 · ESCALAMIENTO VERTICAL Y HORIZONTAL</div>
+  <h2>Cuando el trabajo crece: ¿una máquina más grande o más máquinas?</h2>
+  <p class="lead">Hay dos formas de tener más capacidad. <strong>Vertical:</strong> comprar un computador más potente. <strong>Horizontal:</strong> poner varios computadores iguales a trabajar juntos. La primera tiene tope; la segunda, no.</p>
+  <div class="frase"><b>En una frase:</b><span>big data crece hacia los lados (más máquinas), no hacia arriba (una máquina gigante).</span></div>
+  <div class="ejbox"><b>Ejemplo cotidiano:</b> una empresa de trasteos crece. <b>Vertical:</b> cambia su camión por uno más grande; sirve un tiempo, pero no existen camiones infinitos y, mientras cambia el camión, no puede trabajar. <b>Horizontal:</b> compra más camiones iguales; puede seguir creciendo y, si uno se vara, los demás siguen haciendo trasteos.</div>
+  <div class="card purple">
+    <div class="howto"><strong>Cómo usarlo:</strong> la demanda es cuántos trabajadores (núcleos) necesita el trabajo. Pulse «Reproducir». A la izquierda, un solo computador va creciendo hasta el más grande de este ejemplo (64 núcleos); después ya no puede más. A la derecha, se van sumando computadores pequeños de 2 núcleos, sin límite.</div>
+    <div class="ctrl">
+      <button class="pri play" id="scPlay">Reproducir: la demanda crece</button>
+      <label>Trabajadores que se necesitan <input type="range" id="scD" min="2" max="256" step="2" value="16"> <span class="val" id="scDV">16</span></label>
+    </div>
+    <div class="grid g2">
+      <div>
+        <div class="tag purple">VERTICAL · SCALE UP</div>
+        <svg id="scV" viewBox="0 0 360 200" width="100%"></svg>
+        <div id="scVtxt"></div>
+      </div>
+      <div>
+        <div class="tag">HORIZONTAL · SCALE OUT</div>
+        <svg id="scH" viewBox="0 0 360 200" width="100%"></svg>
+        <div id="scHtxt"></div>
+      </div>
+    </div>
+    <table style="margin-top:14px">
+      <tr><th>Criterio</th><th style="background:var(--purple)">Vertical</th><th>Horizontal</th></tr>
+      <tr><td>¿Qué se agrega?</td><td>Potencia a una sola máquina</td><td>Más máquinas</td></tr>
+      <tr><td>¿Hay que cambiar el programa?</td><td>No</td><td>Sí: el programa debe saber repartir el trabajo (eso hace Spark)</td></tr>
+      <tr><td>¿Hasta dónde crece?</td><td>Hasta el servidor más grande que exista</td><td>Prácticamente sin límite</td></tr>
+      <tr><td>Si una máquina falla</td><td>Se detiene todo</td><td>Las demás continúan</td></tr>
+      <tr><td>Ejemplo en la nube</td><td>Alquilar un computador de 64 GB de memoria en lugar de uno de 8 GB</td><td>Pedirle a la nube que agregue o quite computadores sola según la demanda (autoescalado)</td></tr>
+    </table>
+    <div class="callout"><strong>También se puede bajar:</strong> en temporada baja se devuelven computadores y se deja de pagar por ellos. Subir y bajar rápido según la necesidad es la «elasticidad» de la nube (NIST SP 800-145).</div>
+    <p class="src">Fuentes: Microsoft Learn, <em>Compare vertical and horizontal scaling</em>; AWS, <em>What is Amazon EC2 Auto Scaling?</em>; Google Cloud, <em>Autoscaling groups of instances</em>; Mell &amp; Grance (2011), NIST SP 800-145.</p>
+  </div>
+</div></section>
+
+<!-- ============ 9 FALLOS ============ -->
+<section class="lab" id="fallos"><div class="wrap">
+  <div class="kick">MÓDULO 9 · TOLERANCIA A FALLOS</div>
+  <h2>Si una máquina se daña, el trabajo termina igual</h2>
+  <p class="lead">Con cientos de computadores trabajando, que uno falle es normal. Spark anota cómo calculó cada trozo; si un computador se cae, otro repite solo ese trozo.</p>
+  <div class="frase"><b>En una frase:</b><span>se repite únicamente la parte perdida, nunca todo el trabajo.</span></div>
+  <div class="ejbox"><b>Ejemplo cotidiano:</b> cuatro profesores revisan ocho paquetes de exámenes, dos cada uno. Al profesor 3 se le presenta una emergencia y se va. No se vuelven a revisar todos los exámenes: sus dos paquetes se reparten entre los profesores 2 y 4, y la revisión termina un poco después, pero completa.</div>
+  <div class="card green">
+    <div class="howto"><strong>Cómo usarlo:</strong> pulse «Reproducir con falla automática». Cuatro computadores (nodos) revisan ocho paquetes, P1 a P8, dos cada uno. A mitad del trabajo, el computador 3 se daña: sus paquetes P5 y P6 se marcan en rojo como perdidos y el coordinador se los entrega a los computadores 2 y 4. Al final, los ocho paquetes quedan completos.</div>
+    <div class="ctrl">
+      <button class="pri play" id="ftAuto">Reproducir con falla automática</button>
+      <button class="sec" id="ftGo">Ejecutar trabajo</button>
+      <button class="sec" id="ftKill">Dañar el nodo 3</button>
+      <button class="sec" id="ftReset">Reiniciar</button>
+      <span id="ftMsg" style="font-weight:700;color:var(--title)"></span>
+    </div>
+    <svg id="ftSvg" viewBox="0 0 760 275" width="100%"></svg>
+    <div class="callout"><strong>Es como…</strong> una elección: si se pierde el acta de una mesa se recuenta solo esa mesa, no todos los votos del país.</div>
+  </div>
+</div></section>
+
+<!-- ============ 10 SPARK ============ -->
+<section class="lab" id="spark"><div class="wrap">
+  <div class="kick">MÓDULO 10 · APACHE SPARK</div>
+  <h2>Spark es «perezoso»: primero anota, después trabaja</h2>
+  <p class="lead">Cuando usted escribe <code>filter</code> o <code>withColumn</code>, Spark solo apunta en una lista lo que hay que hacer. Trabaja de verdad únicamente cuando le pide un resultado con <code>count()</code> o <code>show()</code>. Así revisa la lista completa y la hace de la forma más corta.</p>
+  <div class="frase"><b>En una frase:</b><span>las transformaciones son la lista de tareas; la acción es cuando se ejecuta la lista.</span></div>
+  <div class="ejbox"><b>Ejemplo cotidiano:</b> antes de ir al mercado usted escribe una lista: «leche, pan, café». Escribir la lista no le cuesta tiempo de mercado. Cuando por fin va, mira la lista completa y arma el recorrido más corto por los pasillos. Spark hace lo mismo: anota (transformaciones) y solo sale «al mercado» cuando usted le pide un resultado (acción).</div>
+  <div class="card">
+    <div class="howto"><strong>Cómo usarlo:</strong> pulse uno o varios de los tres botones blancos para agregar tareas a la lista. Fíjese en que el recuadro negro de la derecha («lo que Spark hizo») no cambia: solo anotó. Después pulse el botón verde «Pedir el resultado» y vea cómo Spark hace toda la lista de una vez. Si eligió «Quedarse solo con el café especial», el resultado es 118 684 ventas, igual que en el paso 4 del cuaderno de Colab.</div>
+    <div class="ctrl">
+      <button class="sec" data-op="filter">+ Quedarse solo con el café especial (filter)</button>
+      <button class="sec" data-op="withColumn">+ Calcular el valor de cada venta (withColumn)</button>
+      <button class="sec" data-op="groupBy">+ Agrupar por municipio (groupBy)</button>
+      <button class="pri play" id="spAction">Pedir el resultado: contar (count)</button>
+      <button class="sec" id="spReset">Reiniciar</button>
+    </div>
+    <div class="grid g2">
+      <div>
+        <div class="label b">LISTA DE TAREAS ANOTADA (TODAVÍA NO SE HA HECHO NADA)</div>
+        <div id="spPlan" style="min-height:120px"></div>
+      </div>
+      <div>
+        <div class="label">LO QUE SPARK HIZO</div>
+        <pre id="spLog" style="min-height:120px;margin:0;white-space:pre-wrap">— Spark todavía no ha hecho nada: está esperando que usted pida un resultado —</pre>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:10px">
+      <div class="defbox"><strong>Quién hace qué:</strong> el <em>coordinador</em> (driver) recibe su lista de tareas, la organiza y reparte el trabajo; los <em>trabajadores</em> (ejecutores) hacen las tareas, cada uno con su trozo de datos. La misma lista funciona en Colab con 2 trabajadores o en la nube con cientos de computadores.</div>
+      <pre style="white-space:pre-wrap"><span class="c"># Así se ve en el paso 4 del cuaderno de Colab</span>
+especiales = (ventas
+  .filter(F.col(<span class="s">"puntaje"</span>) &gt;= 86)
+  .withColumn(<span class="s">"valor"</span>, kilos * precio))
+<span class="c"># Las dos líneas de arriba solo anotan tareas.</span>
+especiales.count()
+<span class="c"># Esta línea pide el resultado: aquí Spark trabaja.</span></pre>
+    </div>
+    <p class="src">Fuente: Zaharia, M. et al. (2016). Apache Spark: A unified engine for big data processing. <em>Communications of the ACM, 59</em>(11). https://doi.org/10.1145/2934664</p>
+  </div>
+</div></section>
+
+<!-- ============ 11 LAGOS ============ -->
+<section class="lab" id="lagos"><div class="wrap">
+  <div class="kick">MÓDULO 11 · ¿DÓNDE VIVEN LOS DATOS? · LOTES O TIEMPO REAL · SERVICIOS</div>
+  <h2>¿Dónde se guardan los datos y cuándo se procesan?</h2>
+  <p class="lead">Los datos limpios y ordenados van a un almacén; los datos en bruto (fotos, audios) van a un lago; y hay trabajos que se hacen una vez al día (por lotes) y otros al instante (en flujo).</p>
+  <div class="frase"><b>En una frase:</b><span>cada tipo de dato tiene su lugar y cada pregunta tiene su ritmo: de noche en lote o al instante en flujo.</span></div>
+  <div class="gloss" style="margin-bottom:14px">
+    <div><b>Almacén (data warehouse)</b>Como un archivo de oficina con carpetas rotuladas: solo entran datos limpios y ordenados en tablas. Sirve para informes. Ej.: el reporte de ventas del mes.</div>
+    <div><b>Lago (data lake)</b>Como una bodega grande donde se guarda todo tal como llega, aunque no esté ordenado: fotos, audios, documentos, tablas. Es barato.</div>
+    <div><b>Lakehouse</b>Una bodega grande pero con orden de archivo: guarda de todo y, al mismo tiempo, permite consultas e informes.</div>
+    <div><b>Por lotes (batch)</b>Se procesa un montón de datos cada cierto tiempo. Ej.: el cierre contable de cada noche.</div>
+    <div><b>En flujo (streaming)</b>Se procesa cada dato apenas llega. Ej.: el banco que bloquea una tarjeta segundos después de una compra sospechosa.</div>
+  </div>
+  <div class="card orange">
+    <div class="howto"><strong>Cómo usarlo:</strong> lea primero las cinco definiciones de arriba. Luego pulse un dato de la lista (paso 1) y después el lugar o la forma de procesarlo que le parezca correcta (paso 2). El recuadro de resultado le dirá si acertó y por qué. Repita con los cinco datos.</div>
+    <div class="grid g2">
+      <div>
+        <div class="label o">1 · ELIJA UN DATO</div>
+        <div id="dlItems" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        <div class="label b" style="margin-top:14px">2 · ELIJA SU DESTINO</div>
+        <div id="dlDest" class="grid g3"></div>
+      </div>
+      <div>
+        <div class="label">RESULTADO</div>
+        <div id="dlFb" class="defbox">Seleccione un dato y un destino.</div>
+        <table style="margin-top:12px">
+          <tr><th>Lo que se necesita</th><th>Amazon (AWS)</th><th>Microsoft (Azure)</th><th>Google Cloud</th></tr>
+          <tr><td>Alquilar un clúster con Spark ya instalado</td><td>Amazon EMR</td><td>Azure Databricks</td><td>Dataproc</td></tr>
+          <tr><td>Hacer preguntas en SQL a datos enormes</td><td>Athena</td><td>Synapse</td><td>BigQuery</td></tr>
+          <tr><td>Recibir datos que llegan cada segundo</td><td>Kinesis</td><td>Event Hubs</td><td>Pub/Sub</td></tr>
+          <tr><td>Entrenar modelos de IA con esos datos</td><td>SageMaker AI</td><td>Azure ML</td><td>Vertex AI</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="callout"><strong>Para recordar:</strong> no hay que instalar nada de esto. En la nube se alquila listo, se usa y se apaga; se paga solo el tiempo de uso. Muchas empresas combinan los dos ritmos: alertas al instante y reportes cada noche.</div>
+    <p class="src">Fuentes: Armbrust et al. (2021), <em>Lakehouse</em>, CIDR; Apache Parquet; documentación de BigQuery.</p>
+  </div>
+</div></section>
+
+<!-- ============ RESUMEN ============ -->
+<section class="lab" id="resumen"><div class="wrap">
+  <div class="kick">RESUMEN · OCHO FRASES PARA LLEVAR</div>
+  <h2>Toda la sesión en ocho frases</h2>
+  <div class="card">
+    <ol class="resumen">
+      <li><strong>Big data</strong> es cuando los datos no caben, o no se procesan a tiempo, en un solo computador.</li>
+      <li>La solución es <strong>repartir</strong>: muchos computadores (un clúster) trabajando a la vez, cada uno con un trozo (una partición).</li>
+      <li><strong>Spark</strong> es el programa que hace ese reparto; usted escribe el código una vez y corre igual en 2 núcleos o en 1 000 máquinas.</li>
+      <li>Spark es rápido porque trabaja en la <strong>memoria RAM</strong> y porque es <strong>perezoso</strong>: planea todo y luego ejecuta de una vez.</li>
+      <li>Resumir datos es <strong>agrupar por una clave y sumar</strong> (MapReduce, <code>groupBy</code>, <code>GROUP BY</code>).</li>
+      <li>Más núcleos o más máquinas no dividen el tiempo exactamente: coordinar también cuesta (ley de Amdahl). Entre máquinas, lo más lento es el <strong>shuffle</strong>: mover datos por la red.</li>
+      <li>Para crecer, big data suma máquinas (<strong>escalamiento horizontal</strong>) y tolera que alguna falle (<strong>tolerancia a fallos</strong>).</li>
+      <li>En la nube todo esto se alquila listo: EMR, Dataproc, Databricks, BigQuery; se paga solo mientras se usa.</li>
+    </ol>
+  </div>
+</div></section>
+
+
+
+<footer><div class="wrap">
+  <img src="data:image/png;base64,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" alt="CUN" style="height:46px;display:block;margin-bottom:12px">
+  <strong style="color:#fff">Corporación Unificada Nacional de Educación Superior · CUN · Especialización en Inteligencia Artificial</strong><br>Computación en la nube para sistemas inteligentes · Sesión 3 · 
+  Héctor Jaime Estrada Toledo · Este laboratorio acompaña a la presentación <code style="background:#2A3550;color:#fff">Sesion_3_IA_para_big_data.pptx</code> y al cuaderno de Colab <code style="background:#2A3550;color:#fff">S3_Big_data_con_Spark.ipynb</code>, guardados en la misma carpeta.<br>
+  <span style="font-size:.85rem">Referencias completas en la última diapositiva de la sesión: Amdahl (1967); Armbrust et al. (2021); CERN (2025); Codd (1970); Dean &amp; Ghemawat (2008); DIAN (2025); Mell &amp; Grance (2011); Microsoft Learn; NIST; Uber Engineering (2018); Zaharia et al. (2012, 2016).</span>
+</div></footer>
+
+<script>
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,t,attrs={}){const e=el("text",{x,y,...attrs},parent);e.textContent=t;return e;}
+/* Paleta institucional CUN. Nota: "green" se usa como segundo color de contraste (azul del kit del sitio). */
+const C={primary:"#007433",lime:"#91DC00",green:"#3654C7",orange:"#F75200",purple:"#822DA4",red:"#D61818",title:"#0C2340",body:"#2A3A52",muted:"#5B6878",border:"#E1E5EA",tag:"#E6F2EA",callout:"#EEF9D8"};
+const fmt=n=>n.toLocaleString("es-CO");
+
+/* ---------- 1 escala ---------- */
+(function(){
+  const steps=[["byte","1 B",0],["kilobyte","kB",3],["megabyte","MB",6],["gigabyte","GB",9],["terabyte","TB",12],["petabyte","PB",15],["exabyte","EB",18]];
+  const ejem=[
+    [0,"Una letra o un número: 1 byte. Un SMS corto: unos 100 bytes."],
+    [3,"Un correo de solo texto o una página de un libro (algunos kB)."],
+    [6,"Una foto de celular (2 a 5 MB). Nuestro millón de ventas de café pesa 6,4 MB guardado en formato comprimido (Parquet) y 45,9 MB como texto plano (CSV)."],
+    [9,"Una película en DVD: 4,7 GB. La RAM de un portátil: 8 a 16 GB."],
+    [12,"El disco de un computador de escritorio (1 a 2 TB)."],
+    [15,"Mil discos de 1 TB. Aquí ya hablamos de big data: ninguna máquina lo contiene sola."],
+    [18,"Un millón de terabytes: lo que el CERN acumuló del LHC en 15 años (2025)."]];
+  const tool=e=>e<9.3?"<span class='pill'>Excel</span><span class='pill'>pandas</span> Cabe en la memoria de un computador normal. Basta una hoja de cálculo o pandas (la «hoja de cálculo» que se usa desde Python).":e<12.5?"<span class='pill'>Base de datos</span> Ya no cabe en la memoria, pero sí en el disco de un computador. Una base de datos lo guarda ordenado y lo consulta rápido.":"<span class='pill'>Big data: Spark</span> No cabe en ningún computador solo. Hay que partirlo en trozos y repartirlos entre muchos computadores.";
+  const svg=$("#escSvg"),sl=$("#escSlider");
+  function draw(){
+    const e=+sl.value; svg.innerHTML="";
+    const nombres=["byte · una letra","kilobyte · un párrafo","megabyte · una foto","gigabyte · una película","terabyte · un disco duro","petabyte · mil discos duros","exabyte · un millón de discos"];
+    steps.forEach((s,i)=>{const y=225-i*33; const w=150+i*50; const on=e>=s[2]; el("rect",{x:20,y:y-24,width:w,height:26,rx:5,fill:on?C.primary:"#E8EBE3"},svg); txt(svg,28,y-6,nombres[i],{fill:on?"#fff":C.muted,"font-size":12,"font-weight":700});});
+    const pos=225-(e/3)*33; el("line",{x1:20,y1:pos-11,x2:500,y2:pos-11,stroke:C.orange,"stroke-width":2,"stroke-dasharray":"5 4"},svg);
+    txt(svg,505,pos-7,"◀",{fill:C.orange,"font-size":14});
+    const bytes=Math.pow(10,e); const idx=Math.min(6,Math.floor(e/3)); const val=bytes/Math.pow(10,idx*3);
+    const nomU=["bytes","kilobytes","megabytes","gigabytes","terabytes","petabytes","exabytes"];$("#escTxt").textContent=(val>=100?val.toFixed(0):val>=10?val.toFixed(1):val.toFixed(2)).replace(".",",")+" "+nomU[idx];
+    const ej=ejem.reduce((a,b)=>e>=b[0]?b:a,ejem[0]); $("#escCabe").textContent=ej[1]; $("#escTool").innerHTML=tool(e);
+  }
+  sl.addEventListener("input",draw); draw();
+  let escT=null;$("#escPlay").onclick=()=>{clearInterval(escT);sl.value=0;draw();escT=setInterval(()=>{sl.value=+sl.value+0.15;draw();if(+sl.value>=18)clearInterval(escT);},45);};
+})();
+
+/* ---------- 2 vocabulario ---------- */
+const VOC=[
+ {t:"Dato",en:"data",def:"Cualquier cosa que se anota: un nombre, una cantidad, una fecha, una foto. Un dato solo dice poco; muchos datos juntos permiten sacar conclusiones.",ej:"En el recibo del supermercado, «Leche», «2 unidades», «$ 4 500» y «17/12/2026» son cuatro datos. Con los recibos de todo un año, el supermercado sabe qué se vende más en diciembre.",como:"Es como una letra del alfabeto: sola no dice nada; en palabras y frases, cuenta una historia.",pic:"dato"},
+ {t:"Fila y columna",en:"row · column",def:"Los datos se ordenan en tablas. Cada fila es un caso completo (un estudiante, una venta). Cada columna es una característica que todos los casos tienen (el nombre, la nota).",ej:"La planilla de notas de un curso: cada fila es un estudiante y las columnas son nombre, nota 1, nota 2 y promedio. Con 30 estudiantes hay 30 filas. En la práctica de Colab hay un millón de filas: un millón de ventas de café.",como:"Es como la libreta de un parqueadero: cada renglón es un carro; las columnas, placa, color y hora de entrada.",pic:"tabla"},
+ {t:"Esquema (datos ordenados y desordenados)",en:"schema",def:"El esquema es la lista de columnas de una tabla y qué tipo de dato va en cada una (texto, número, fecha). No todos los datos vienen en tabla: unos vienen muy ordenados, otros a medias y otros sin ningún orden.",ej:"Ordenado: una factura electrónica, siempre con los mismos campos. A medias: un correo, que tiene remitente y asunto fijos pero el mensaje es libre. Sin orden: una nota de voz o una foto.",como:"Es como un formulario impreso (ordenado), una carta con encabezado (a medias) y una conversación grabada (sin orden).",pic:"esquema"},
+ {t:"Memoria (RAM) y disco",en:"memory · storage",def:"La memoria es donde el computador trabaja: es muy rápida, pero pequeña, y se borra al apagarlo. El disco es donde guarda: es grande y permanente, pero más lento.",ej:"Cuando abre un documento de Word, el computador lo copia del disco a la memoria para que usted escriba rápido. Si se va la luz sin guardar, pierde lo que estaba en la memoria; lo guardado en el disco sigue ahí.",como:"Es como el mesón de la cocina (memoria) y la bodega (disco): se cocina en el mesón y se guarda en la bodega.",pic:"ram"},
+ {t:"Clúster",en:"cluster",def:"Un grupo de computadores conectados entre sí que trabajan juntos como si fueran uno solo, sumando su capacidad.",ej:"Una cadena de supermercados debe cerrar el inventario de 200 tiendas en una noche. Un computador solo tardaría días; 50 computadores conectados, cada uno con unas tiendas, lo terminan antes del amanecer.",como:"Es como la cuadrilla que contrata una finca en cosecha: muchas manos coordinadas en lugar de una sola persona.",pic:"cluster"},
+ {t:"Nodo (coordinador y trabajadores)",en:"node · driver · executor",def:"Cada computador del clúster se llama nodo. Uno de ellos coordina: decide qué hace cada uno (en Spark se llama driver). Los demás trabajan: procesan los datos (se llaman ejecutores).",ej:"En un trasteo, el coordinador decide qué cajas van en cada camión y los cargadores las suben al mismo tiempo. El coordinador no carga cajas: si lo hiciera, todo se atrasaría.",como:"Es como el capataz de la cuadrilla (coordinador) y los recolectores (trabajadores).",pic:"nodo"},
+ {t:"Procesamiento en paralelo",en:"parallel processing",def:"Hacer varias partes de un trabajo al mismo tiempo, en vez de una detrás de otra. Solo funciona si el trabajo se puede partir en pedazos que no dependan unos de otros.",ej:"En unas elecciones, miles de mesas cuentan votos al mismo tiempo y en pocas horas hay resultados. Si una sola persona contara todos los votos del país, tardaría años.",como:"Es como cuatro personas repartiendo volantes en cuatro barrios a la vez, en lugar de una sola recorriendo los cuatro.",pic:"paralelo"},
+ {t:"Procesamiento distribuido",en:"distributed processing",def:"Es trabajar en paralelo, pero con varios computadores separados que se comunican por internet o por una red. Cada uno tiene su propia memoria; para compartir datos, tienen que enviárselos.",ej:"El censo nacional: cada municipio cuenta a su gente con su propio equipo y solo envía el total al DANE. Nadie viaja a Bogotá a contar casa por casa.",como:"Es como varias cocinas en distintos barrios preparando el mismo banquete y coordinándose por teléfono.",pic:"distribuido"},
+ {t:"Partición",en:"partition",def:"Cada trozo en que se parte un archivo grande para repartirlo. Cada trabajador toma un trozo, lo procesa y pide el siguiente.",ej:"Hay 1 000 exámenes y 5 profesores. Se arman 10 paquetes de 100. Cada profesor toma un paquete y, al terminarlo, toma otro, hasta que no quedan paquetes.",como:"Es como repartir un bulto de café en ocho canastas para que varias personas lo escojan a la vez.",pic:"particion"},
+ {t:"Agrupar y sumar (clave y valor)",en:"key-value · aggregation",def:"Para resumir muchos datos se agrupan por una etiqueta y se suma lo de cada grupo. La etiqueta se llama clave (por ejemplo, el municipio) y lo que se suma se llama valor (por ejemplo, los kilos).",ej:"Una panadería vende 2 000 productos en el día. Si agrupa por producto (clave) y suma las cantidades (valor), obtiene un resumen corto: 320 panes, 85 litros de leche, 12 libras de café.",como:"Es como clasificar las cartas del correo por barrio y luego contar cuántas hay en cada montón.",pic:"clave"},
+ {t:"Shuffle (los datos cambian de puesto)",en:"shuffle",def:"Antes de sumar por grupo, todos los datos de un mismo grupo tienen que quedar en el mismo computador. Moverlos de un computador a otro por la red se llama shuffle y es lo más lento del proceso.",ej:"En un colegio hay estudiantes de todos los barrios en cada salón. Para contar cuántos viven en cada barrio, primero se reúnen en el patio por barrio (eso es el shuffle) y después se cuenta cada grupo.",como:"Es como llevar las actas de todas las mesas al sitio donde se suman los votos de cada candidato.",pic:"shuffle"},
+ {t:"Tolerancia a fallos",en:"fault tolerance",def:"Que el trabajo termine bien aunque uno de los computadores se dañe. Solo se repite la parte que tenía el computador dañado; lo demás no se pierde.",ej:"En unas elecciones, si se pierde el acta de una mesa, se recuentan solo los votos de esa mesa, no los de todo el país. El resultado llega igual, un poco más tarde.",como:"Es como la cuadrilla: si un recolector se enferma, otro toma su surco y la cosecha no se detiene.",pic:"fallos"},
+];
+function server(svg,x,y,w,h,color){el("rect",{x,y,width:w,height:h,rx:6,fill:"#fff",stroke:color,"stroke-width":1.5},svg);const n=Math.max(2,Math.floor(h/16));for(let i=0;i<n;i++){const yy=y+6+i*((h-12)/n);el("rect",{x:x+6,y:yy,width:w-12,height:(h-12)/n-4,rx:2,fill:"#EEF0EA"},svg);el("circle",{cx:x+w-12,cy:yy+4,r:2.5,fill:i%2?C.green:color},svg);}}
+function person(svg,x,y,d,color){el("circle",{cx:x+d/2,cy:y+d*0.22,r:d*0.2,fill:color},svg);el("rect",{x,y:y+d*0.45,width:d,height:d*0.55,rx:d*0.2,fill:color},svg);}
+function vocPic(kind){
+  const svg=el("svg",{viewBox:"0 0 360 200",width:"100%"});
+  const cols=[C.primary,C.green,C.orange,C.purple];
+  if(kind==="dato"){el("rect",{x:40,y:20,width:200,height:160,rx:8,fill:"#fff",stroke:C.border},svg);el("rect",{x:40,y:20,width:200,height:30,rx:8,fill:C.green},svg);txt(svg,52,40,"Compra · 17/12/2026",{fill:"#fff","font-weight":700,"font-size":12});[["Producto","Leche"],["Unidades","2"],["Precio","$ 4 500"],["Pago","Efectivo"]].forEach((f,i)=>{txt(svg,52,78+i*26,f[0],{fill:C.muted,"font-size":12});txt(svg,228,78+i*26,f[1],{fill:C.title,"font-size":13,"font-weight":700,"text-anchor":"end"});});el("path",{d:"M300 100 L250 100",stroke:C.orange,"stroke-width":2,"marker-end":"url(#arr)"},svg);txt(svg,255,92,"un dato",{fill:"#C24300","font-size":11,"font-style":"italic"});}
+  if(kind==="tabla"){const rows=[["nombre","nota 1","nota 2","prom."],["Ana","4,2","3,8","4,0"],["Luis","3,5","4,1","3,8"],["Sara","4,8","4,6","4,7"]];rows.forEach((r,i)=>r.forEach((c,j)=>{el("rect",{x:30+j*78,y:30+i*32,width:76,height:30,fill:i==0?C.primary:(i==2?C.tag:(j==2?"#FFE4D1":"#fff")),stroke:C.border},svg);txt(svg,68+j*78,50+i*32,c,{fill:i==0?"#fff":C.body,"font-size":12,"text-anchor":"middle","font-weight":i==0?700:400});}));el("rect",{x:30,y:94,width:312,height:30,fill:"none",stroke:C.primary,"stroke-width":2},svg);txt(svg,30,180,"fila = un estudiante completo · columna = una característica",{fill:C.muted,"font-size":11});}
+  if(kind==="esquema"){[["Estructurado",C.primary,"tabla con tipos fijos"],["Semiestructurado",C.orange,"JSON, correo, XML"],["No estructurado",C.purple,"foto, audio, PDF"]].forEach((k,i)=>{el("rect",{x:14+i*115,y:20,width:105,height:28,rx:6,fill:k[1]},svg);txt(svg,66+i*115,39,k[0],{fill:"#fff","font-size":10,"font-weight":700,"text-anchor":"middle"});el("rect",{x:14+i*115,y:56,width:105,height:95,rx:6,fill:"#fff",stroke:C.border},svg);txt(svg,66+i*115,175,k[2],{fill:C.muted,"font-size":10,"text-anchor":"middle"});});for(let r=0;r<4;r++)for(let c=0;c<2;c++)el("rect",{x:24+c*44,y:64+r*20,width:40,height:16,fill:r?"#fff":C.primary,stroke:C.border},svg);txt(svg,140,80,'{ "finca": "La',{fill:C.body,"font-size":9});txt(svg,140,94,'  Esperanza",',{fill:C.body,"font-size":9});txt(svg,140,108,'  "lote": 3,',{fill:C.body,"font-size":9});txt(svg,140,122,'  "puntaje": 85.2 }',{fill:C.body,"font-size":9});[["foto",0,0],["audio",1,0],["PDF",0,1],["texto",1,1]].forEach(p=>{el("rect",{x:255+p[1]*42,y:66+p[2]*40,width:36,height:30,rx:4,fill:C.tag,stroke:C.purple},svg);txt(svg,273+p[1]*42,85+p[2]*40,p[0],{fill:C.title,"font-size":9,"text-anchor":"middle"});});}
+  if(kind==="ram"){el("rect",{x:30,y:60,width:110,height:70,rx:8,fill:C.tag,stroke:C.primary,"stroke-width":1.5},svg);txt(svg,85,88,"RAM · 16 GB",{fill:C.primary,"font-weight":700,"font-size":13,"text-anchor":"middle"});txt(svg,85,110,"rápida · pequeña",{fill:C.muted,"font-size":10,"text-anchor":"middle"});el("rect",{x:200,y:30,width:140,height:140,rx:8,fill:"#EEF0EA",stroke:C.muted,"stroke-width":1.5},svg);txt(svg,270,55,"DISCO · 1 TB",{fill:C.body,"font-weight":700,"font-size":13,"text-anchor":"middle"});txt(svg,270,160,"lento · grande · permanente",{fill:C.muted,"font-size":10,"text-anchor":"middle"});for(let i=0;i<10;i++)el("rect",{x:212+(i%5)*25,y:70+Math.floor(i/5)*32,width:20,height:26,fill:"#fff",stroke:C.border},svg);el("path",{d:"M195 80 L145 80",stroke:C.orange,"stroke-width":2,"marker-end":"url(#arr)"},svg);txt(svg,170,74,"cargar",{fill:"#C24300","font-size":10,"text-anchor":"middle"});el("path",{d:"M145 110 L195 110",stroke:C.green,"stroke-width":2,"marker-end":"url(#arr)"},svg);txt(svg,170,126,"guardar",{fill:C.green,"font-size":10,"text-anchor":"middle"});}
+  if(kind==="cluster"){el("rect",{x:14,y:14,width:332,height:172,rx:10,fill:"#F7F8F4",stroke:C.primary,"stroke-dasharray":"6 4"},svg);el("rect",{x:130,y:26,width:100,height:22,rx:5,fill:C.body},svg);txt(svg,180,41,"red (switch)",{fill:"#fff","font-size":10,"text-anchor":"middle","font-weight":700});for(let i=0;i<6;i++){const x=24+i*54;el("line",{x1:x+22,y1:90,x2:180,y2:48,stroke:C.muted},svg);server(svg,x,90,44,60,C.primary);txt(svg,x+22,168,"nodo "+(i+1),{fill:C.title,"font-size":10,"text-anchor":"middle","font-weight":700});}}
+  if(kind==="nodo"){server(svg,140,14,80,42,C.purple);txt(svg,180,70,"Coordinador (driver)",{fill:C.purple,"font-size":11,"font-weight":700,"text-anchor":"middle"});for(let i=0;i<4;i++){const x=22+i*86;el("path",{d:`M176 60 L${x+30} 110`,stroke:C.purple,"stroke-width":1.5,"marker-end":"url(#arr)"},svg);el("path",{d:`M${x+40} 110 L186 60`,stroke:C.green,"stroke-width":1.5,"marker-end":"url(#arr)"},svg);server(svg,x,110,68,44,C.primary);txt(svg,x+34,172,"Trabajador "+(i+1),{fill:C.title,"font-size":10,"text-anchor":"middle","font-weight":700});}txt(svg,30,95,"↓ tareas",{fill:C.purple,"font-size":10,"font-weight":700});txt(svg,330,95,"resultados ↑",{fill:C.green,"font-size":10,"font-weight":700,"text-anchor":"end"});}
+  if(kind==="paralelo"){txt(svg,20,30,"En serie: 4 horas",{fill:C.title,"font-size":12,"font-weight":700});cols.forEach((c,i)=>{el("rect",{x:20+i*80,y:40,width:76,height:26,rx:4,fill:c},svg);txt(svg,58+i*80,58,"trozo "+(i+1),{fill:"#fff","font-size":10,"text-anchor":"middle","font-weight":700});});txt(svg,20,100,"En paralelo: 1 hora",{fill:C.title,"font-size":12,"font-weight":700});cols.forEach((c,i)=>{el("rect",{x:20,y:110+i*20,width:76,height:16,rx:3,fill:c},svg);txt(svg,58,122+i*20,"trozo "+(i+1),{fill:"#fff","font-size":9,"text-anchor":"middle","font-weight":700});txt(svg,104,122+i*20,"persona "+(i+1),{fill:C.muted,"font-size":10});});}
+  if(kind==="distribuido"){txt(svg,14,24,"Paralelo: una máquina",{fill:C.title,"font-size":11,"font-weight":700});el("rect",{x:14,y:34,width:130,height:120,rx:8,fill:C.body},svg);for(let i=0;i<4;i++){el("rect",{x:24+(i%2)*58,y:44+Math.floor(i/2)*52,width:50,height:44,fill:C.primary,stroke:"#fff"},svg);txt(svg,49+(i%2)*58,70+Math.floor(i/2)*52,"n"+(i+1),{fill:"#fff","font-size":10,"text-anchor":"middle","font-weight":700});}txt(svg,180,24,"Distribuido: varias máquinas",{fill:C.title,"font-size":11,"font-weight":700});for(let m=0;m<3;m++){const x=170+m*62;el("rect",{x,y:34,width:54,height:120,rx:6,fill:"#fff",stroke:C.border},svg);el("rect",{x:x+6,y:42,width:42,height:50,rx:4,fill:C.body},svg);el("rect",{x:x+10,y:48,width:15,height:38,fill:C.green},svg);el("rect",{x:x+29,y:48,width:15,height:38,fill:C.green},svg);el("rect",{x:x+6,y:100,width:42,height:18,fill:C.tag},svg);txt(svg,x+27,113,"RAM",{fill:C.title,"font-size":9,"text-anchor":"middle"});txt(svg,x+27,140,"máq. "+(m+1),{fill:C.title,"font-size":9,"text-anchor":"middle","font-weight":700});if(m<2)el("line",{x1:x+54,y1:80,x2:x+62,y2:80,stroke:C.orange,"stroke-width":3},svg);}txt(svg,180,180,"unidas por la red (más lenta que la RAM)",{fill:C.muted,"font-size":10});}
+  if(kind==="particion"){txt(svg,20,22,"Archivo de 1 GB → 8 particiones de 128 MB",{fill:C.title,"font-size":11,"font-weight":700});for(let i=0;i<8;i++){el("rect",{x:20+i*40,y:32,width:37,height:30,fill:cols[i%4]},svg);txt(svg,38+i*40,51,"P"+(i+1),{fill:"#fff","font-size":10,"text-anchor":"middle","font-weight":700});}for(let i=0;i<4;i++){const x=30+i*82;el("path",{d:`M${38+2*i*40} 64 L${x+30} 120`,stroke:cols[(2*i)%4],"stroke-width":1.5},svg);el("path",{d:`M${38+(2*i+1)*40} 64 L${x+40} 120`,stroke:cols[(2*i+1)%4],"stroke-width":1.5},svg);el("rect",{x,y:120,width:70,height:34,rx:6,fill:C.body},svg);txt(svg,x+35,141,"núcleo "+(i+1),{fill:"#fff","font-size":10,"text-anchor":"middle","font-weight":700});txt(svg,x+35,172,"P"+(2*i+1)+", luego P"+(2*i+2),{fill:C.muted,"font-size":9,"text-anchor":"middle"});}}
+  if(kind==="clave"){const v=[["Pan",120],["Leche",30],["Pan",100],["Café",12],["Leche",55],["Pan",100]];const cc={Pan:C.primary,Leche:C.green,Café:C.purple};txt(svg,20,22,"ventas",{fill:C.title,"font-size":11,"font-weight":700});v.forEach((r,i)=>{el("rect",{x:20,y:30+i*24,width:90,height:20,fill:"#fff",stroke:C.border},svg);txt(svg,65,44+i*24,r[0]+" · "+r[1],{fill:C.body,"font-size":10,"text-anchor":"middle"});});txt(svg,130,22,"(producto, cantidad)",{fill:C.title,"font-size":11,"font-weight":700});v.forEach((r,i)=>{el("rect",{x:130,y:30+i*24,width:90,height:20,fill:"#fff",stroke:cc[r[0]]},svg);txt(svg,175,44+i*24,"("+r[0]+", "+r[1]+")",{fill:cc[r[0]],"font-size":10,"text-anchor":"middle"});});txt(svg,240,22,"total por producto",{fill:C.title,"font-size":11,"font-weight":700});[["Pan",320],["Leche",85],["Café",12]].forEach((r,i)=>{el("rect",{x:240,y:30+i*44,width:110,height:36,rx:6,fill:"#fff",stroke:cc[r[0]]},svg);txt(svg,295,52+i*44,r[0]+" = "+r[1],{fill:cc[r[0]],"font-size":12,"text-anchor":"middle","font-weight":700});});}
+  if(kind==="shuffle"){const m=[["P","G","N","P"],["G","P","N","G"],["N","P","G","P"]];const cc={P:C.primary,G:C.green,N:C.purple};txt(svg,14,18,"antes: cada máquina tiene de todo",{fill:C.title,"font-size":10,"font-weight":700});m.forEach((r,i)=>{el("rect",{x:14+i*115,y:26,width:105,height:44,rx:6,fill:"#fff",stroke:C.border},svg);r.forEach((k,j)=>{el("rect",{x:22+i*115+j*23,y:36,width:20,height:26,fill:cc[k]},svg);txt(svg,32+i*115+j*23,53,k,{fill:"#fff","font-size":10,"text-anchor":"middle","font-weight":700});});});el("rect",{x:14,y:84,width:332,height:26,rx:6,fill:"#FFE4D1"},svg);txt(svg,180,102,"SHUFFLE: los datos viajan por la red",{fill:"#C24300","font-size":11,"text-anchor":"middle","font-weight":700});txt(svg,14,132,"después: una máquina por clave",{fill:C.title,"font-size":10,"font-weight":700});[["P",5,"Pitalito"],["G",4,"Garzón"],["N",3,"Neiva"]].forEach((k,i)=>{el("rect",{x:14+i*115,y:140,width:105,height:50,rx:6,fill:"#fff",stroke:cc[k[0]]},svg);txt(svg,66+i*115,152,k[2],{fill:cc[k[0]],"font-size":9,"text-anchor":"middle","font-weight":700});for(let j=0;j<k[1];j++)el("rect",{x:22+i*115+j*18,y:158,width:15,height:24,fill:cc[k[0]]},svg);});}
+  if(kind==="fallos"){for(let i=0;i<4;i++){const x=20+i*86;server(svg,x,20,68,50,i==2?C.red:C.primary);txt(svg,x+34,88,i==2?"nodo 3 · falló":"nodo "+(i+1),{fill:i==2?C.red:C.title,"font-size":10,"text-anchor":"middle","font-weight":700});el("rect",{x,y:96,width:68,height:22,rx:5,fill:i==2?"#FBE3E3":C.tag},svg);txt(svg,x+34,111,"P"+(2*i+1)+", P"+(2*i+2),{fill:i==2?C.red:C.title,"font-size":10,"text-anchor":"middle","font-weight":700});}txt(svg,226,52,"✕",{fill:C.red,"font-size":34,"text-anchor":"middle","font-weight":700});el("path",{d:"M200 120 L140 150",stroke:C.green,"stroke-width":2,"marker-end":"url(#arr)"},svg);el("path",{d:"M250 120 L310 150",stroke:C.green,"stroke-width":2,"marker-end":"url(#arr)"},svg);el("rect",{x:106,y:152,width:68,height:22,rx:5,fill:C.callout,stroke:C.green},svg);txt(svg,140,167,"+ P5",{fill:C.green,"font-size":11,"text-anchor":"middle","font-weight":700});el("rect",{x:278,y:152,width:68,height:22,rx:5,fill:C.callout,stroke:C.green},svg);txt(svg,312,167,"+ P6",{fill:C.green,"font-size":11,"text-anchor":"middle","font-weight":700});}
+  const d=el("defs",{},svg);const mk=el("marker",{id:"arr",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"},d);el("path",{d:"M0 0 L10 5 L0 10 z",fill:"context-stroke"},mk);
+  return svg;
+}
+(function(){
+  const box=$("#vocabBtns");
+  VOC.forEach((v,i)=>{const b=document.createElement("button");b.className="sec";b.textContent=(i+1)+". "+v.t;b.onclick=()=>show(i);box.appendChild(b);});
+  function show(i){const v=VOC[i];$$("#vocabBtns button").forEach((b,j)=>{b.classList.toggle("pri",j===i);b.classList.toggle("sec",j!==i);});$("#vTerm").textContent=v.t;$("#vDef").textContent=v.def;$("#vEj").textContent=v.ej;$("#vEn").textContent=v.en;$("#vComo").innerHTML="<strong>"+v.como.split(" ").slice(0,2).join(" ")+"</strong> "+v.como.split(" ").slice(2).join(" ");const p=$("#vPic");p.innerHTML="";const sv=vocPic(v.pic);p.appendChild(sv);[...sv.children].filter(c=>c.tagName!=="defs").forEach((c,i)=>{c.style.opacity=0;c.style.animation="fadeUp .4s ease forwards";c.style.animationDelay=(i*55)+"ms";});}
+  show(0);
+})();
+
+/* ---------- 3 RAM vs disco ---------- */
+(function(){
+  const svg=$("#ramSvg"),et=$("#ramEtapas");let timer=null,tRam=0,tDisk=0;
+  function draw(pr,pd,done){svg.innerHTML="";const n=+et.value;$("#ramEtapasV").textContent=n;
+    [["Spark · busca los datos en la memoria (el mesón)",C.primary,pr,40],["Sistema anterior · busca en el disco (la bodega)",C.muted,pd,110]].forEach(r=>{txt(svg,20,r[3]-8,r[0],{fill:C.title,"font-size":13,"font-weight":700});el("rect",{x:20,y:r[3],width:560,height:26,rx:6,fill:"#EEF0EA"},svg);
+      for(let i=1;i<n;i++)el("line",{x1:20+560*i/n,y1:r[3],x2:20+560*i/n,y2:r[3]+26,stroke:"#fff","stroke-width":2},svg);
+      el("rect",{x:20,y:r[3],width:560*Math.min(1,r[2]),height:26,rx:6,fill:r[1]},svg);});
+    txt(svg,600,57,done?("terminó: "+tRam.toFixed(1)+" s"):(tRam.toFixed(1)+" s"),{fill:C.primary,"font-size":13,"font-weight":700});
+    txt(svg,600,127,tDisk.toFixed(1)+" s"+(pd>=1?" (terminó)":""),{fill:C.muted,"font-size":13,"font-weight":700});
+    txt(svg,20,160,"Supuesto ilustrativo: leer de RAM toma 0,1 s por etapa; de disco, 2 s (20 veces más).",{fill:C.muted,"font-size":11});}
+  function reset(){clearInterval(timer);tRam=tDisk=0;draw(0,0,false);}
+  $("#ramGo").onclick=()=>{clearInterval(timer);const n=+et.value;const dR=0.1*n,dD=2.0*n;let t=0;tRam=tDisk=0;timer=setInterval(()=>{t+=0.1;tRam=Math.min(dR,t);tDisk=Math.min(dD,t);draw(tRam/dR,tDisk/dD,tRam>=dR);if(t>=dD)clearInterval(timer);},60);};
+  $("#ramReset").onclick=reset;et.oninput=reset;reset();
+})();
+
+/* ---------- 4a Carrera de conteo ---------- */
+(function(){
+  const svg=$("#rcSvg");let timer=null;
+  function box(x,y,done,color){el("rect",{x,y,width:30,height:24,rx:4,fill:done?color:"#fff",stroke:color,"stroke-width":1.5},svg);if(done)txt(svg,x+15,y+17,"✓",{fill:"#fff","font-size":13,"text-anchor":"middle","font-weight":700});}
+  function draw(t){svg.innerHTML="";
+    // fila 1: una persona, 8 turnos (0..8)
+    txt(svg,20,30,"Una persona",{fill:C.title,"font-size":13,"font-weight":700});person(svg,20,42,26,C.primary);
+    for(let i=0;i<8;i++)box(70+i*40,42,t>=i+1,C.primary);
+    txt(svg,420,60,t>=8?"terminó en 8 turnos":"turno "+Math.min(8,Math.floor(t)),{fill:C.primary,"font-size":13,"font-weight":700});
+    // fila 2: cuatro personas: 1 turno repartir (naranja), 2 turnos contar, 1 turno sumar (naranja)
+    txt(svg,20,120,"Cuatro personas",{fill:C.title,"font-size":13,"font-weight":700});
+    const cols=[C.primary,C.green,C.orange,C.purple];
+    for(let k=0;k<4;k++){person(svg,20,132+k*26,20,cols[k]);for(let i=0;i<2;i++){const done=t>=2+i;el("rect",{x:70+i*40,y:132+k*26,width:30,height:20,rx:4,fill:done?cols[k]:"#fff",stroke:cols[k],"stroke-width":1.5},svg);if(done)txt(svg,85+i*40,147+k*26,"✓",{fill:"#fff","font-size":12,"text-anchor":"middle","font-weight":700});}}
+    // línea de tiempo del grupo
+    const ty=240;const segs=[["repartir",1,C.orange],["contar",2,C.primary],["sumar",1,C.orange]];let x=160;
+    segs.forEach(sg=>{const w=sg[1]*60;const fill=Math.max(0,Math.min(1,(t-(x-160)/60)/sg[1]));el("rect",{x,y:ty-22,width:w,height:18,fill:"#EEF0EA",stroke:"#fff"},svg);el("rect",{x,y:ty-22,width:w*fill,height:18,fill:sg[2]},svg);txt(svg,x+w/2,ty-9,sg[0],{fill:fill>0.5?"#fff":C.body,"font-size":10,"text-anchor":"middle","font-weight":700});x+=w;});
+    txt(svg,420,160,t>=4?"terminó en 4 turnos, no en 2":"turno "+Math.min(4,Math.floor(t)),{fill:C.title,"font-size":13,"font-weight":700});
+    txt(svg,420,185,"8 cajas entre 4 personas = 2 turnos de conteo,",{fill:C.muted,"font-size":11});txt(svg,420,200,"más 1 turno para repartir y 1 para sumar.",{fill:C.muted,"font-size":11});
+    $("#rcMsg").textContent=t>=8?"Resultado: 4 personas tardaron la mitad (4 turnos), no la cuarta parte.":"";}
+  function run(){clearInterval(timer);let t=0;draw(0);timer=setInterval(()=>{t+=0.05;draw(t);if(t>=8.2)clearInterval(timer);},50);}
+  $("#rcGo").onclick=run;$("#rcReset").onclick=()=>{clearInterval(timer);draw(0);};draw(0);
+})();
+
+
+
+/* ---------- 5 MapReduce ---------- */
+(function(){
+  const svg=$("#mrSvg");const data=[["Pitalito",120],["Garzón",95],["Pitalito",80],["Neiva",40],["Garzón",60],["Pitalito",50]];const PER=2;
+  const cc={Pitalito:C.primary,Garzón:C.green,Neiva:C.purple};let step=0;
+  const expl=["<strong>Punto de partida.</strong> Seis ventas de café en un archivo (las mismas de la diapositiva «Par clave‑valor»). La pregunta es: ¿cuántos kilos se vendieron en cada municipio?",
+    "<strong>1 · Dividir.</strong> El archivo se parte en tres trozos de dos ventas cada uno, y cada trozo se entrega a una máquina distinta, como repartir las mesas de votación.",
+    "<strong>2 · Map (cada uno prepara lo suyo).</strong> Cada máquina toma sus ventas y escribe para cada una una etiqueta con dos datos: el municipio (por qué vamos a agrupar) y los kilos (lo que vamos a sumar). Las tres máquinas trabajan al mismo tiempo, sin hablarse.",
+    "<strong>3 · Shuffle (cambio de puesto).</strong> Las etiquetas viajan por la red: todas las de Pitalito van a la máquina 1, las de Garzón a la 2 y las de Neiva a la 3. Es la parte lenta, porque hay que enviar datos de un computador a otro.",
+    "<strong>4 · Reduce (sumar cada grupo).</strong> Cada máquina suma los kilos de su municipio: Pitalito 120 + 80 + 50 = 250 kg, Garzón 95 + 60 = 155 kg, Neiva 40 kg.",
+    "<strong>Resultado.</strong> Seis filas se convirtieron en tres. En el cuaderno, el paso 5 hace lo mismo con un millón de filas y ocho municipios; con mil millones de filas y mil máquinas el procedimiento no cambia."];
+  const names=["Inicio","Paso 1 de 4 · Dividir","Paso 2 de 4 · Map","Paso 3 de 4 · Shuffle","Paso 4 de 4 · Reduce","Resultado"];
+  function draw(){svg.innerHTML="";$("#mrStep").textContent=names[step];$("#mrExpl").innerHTML=expl[step];
+    if(step===0){el("rect",{x:230,y:20,width:300,height:290,rx:10,fill:"#fff",stroke:C.border},svg);txt(svg,380,42,"ventas.parquet",{fill:C.title,"font-size":13,"font-weight":700,"text-anchor":"middle"});data.forEach((d,i)=>{txt(svg,250+(i%2)*150,80+Math.floor(i/2)*60,d[0]+" · "+d[1]+" kg",{fill:C.body,"font-size":14});});return;}
+    for(let m=0;m<3;m++){const x=20+m*250;el("rect",{x,y:20,width:230,height:120,rx:10,fill:"#fff",stroke:C.border},svg);txt(svg,x+115,38,"máquina "+(m+1)+(step>=2?" · map":" · bloque "+(m+1)),{fill:C.muted,"font-size":11,"text-anchor":"middle","font-weight":700});
+      data.slice(m*PER,m*PER+PER).forEach((d,i)=>{const lab=step>=2?"("+d[0]+", "+d[1]+")":d[0]+" · "+d[1]+" kg";el("rect",{x:x+12+i*108,y:60,width:100,height:34,rx:5,fill:step>=2?"#fff":"#F9FAF6",stroke:step>=2?cc[d[0]]:C.border},svg);txt(svg,x+62+i*108,82,lab,{fill:step>=2?cc[d[0]]:C.body,"font-size":12,"text-anchor":"middle","font-weight":step>=2?700:400});});}
+    if(step>=3){el("rect",{x:20,y:150,width:730,height:26,rx:6,fill:"#FFE4D1"},svg);txt(svg,385,168,"SHUFFLE · los pares viajan por la red y se agrupan por clave",{fill:"#C24300","font-size":12,"text-anchor":"middle","font-weight":700});
+      const groups={Pitalito:[],Garzón:[],Neiva:[]};data.forEach(d=>groups[d[0]].push(d[1]));Object.keys(groups).forEach((k,m)=>{const x=20+m*250;el("rect",{x,y:190,width:230,height:120,rx:10,fill:"#fff",stroke:cc[k],"stroke-width":1.5},svg);txt(svg,x+115,208,"máquina "+(m+1)+" · "+k,{fill:cc[k],"font-size":12,"text-anchor":"middle","font-weight":700});
+        if(step===3){/* los valores llegan animados desde las máquinas de arriba */}
+        else{txt(svg,x+115,246,groups[k].join(" + "),{fill:C.muted,"font-size":12,"text-anchor":"middle"});el("rect",{x:x+55,y:262,width:120,height:34,rx:8,fill:cc[k]},svg);txt(svg,x+115,285,groups[k].reduce((a,b)=>a+b,0)+" kg",{fill:"#fff","font-size":15,"text-anchor":"middle","font-weight":800});}});}
+    if(step===5){el("rect",{x:20,y:150,width:730,height:26,rx:6,fill:C.callout},svg);txt(svg,385,168,"6 filas → 3 filas · groupBy(\"municipio\").agg(sum(\"kilos\"))",{fill:C.green,"font-size":12,"text-anchor":"middle","font-weight":700});}
+  }
+  function animShuffle(){const groups={Pitalito:0,Garzón:1,Neiva:2};data.forEach((d,i)=>{const m=Math.floor(i/PER),j=i%PER;const fx=20+m*250+12+j*108,fy=60;const g=groups[d[0]];const cnt=data.slice(0,i).filter(x=>x[0]===d[0]).length;const tx2=20+g*250+20+cnt*70,ty2=232;const r=el("rect",{x:fx,y:fy,width:100,height:34,rx:5,fill:cc[d[0]],opacity:.9},svg);const t=txt(svg,fx+50,fy+22,d[1]+" kg",{fill:"#fff","font-size":12,"text-anchor":"middle","font-weight":700});let f=0;setTimeout(()=>{const mv=setInterval(()=>{f+=0.05;const x=fx+(tx2-fx)*f,y=fy+(ty2-fy)*f;r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",100-40*f);t.setAttribute("x",x+(100-40*f)/2);t.setAttribute("y",y+22);if(f>=1)clearInterval(mv);},16);},i*220);});}
+  let autoT=null;
+  function next(){step=Math.min(5,step+1);draw();if(step===3)animShuffle();}
+  $("#mrNext").onclick=()=>{clearInterval(autoT);next();};
+  $("#mrReset").onclick=()=>{clearInterval(autoT);step=0;draw();};
+  $("#mrPlay").onclick=()=>{clearInterval(autoT);step=0;draw();autoT=setInterval(()=>{next();if(step>=5)clearInterval(autoT);},2200);};
+  draw();
+})();
+
+/* ---------- 6 particiones ---------- */
+(function(){
+  const svg=$("#ptSvg"),c=$("#ptC"),p=$("#ptP");const cols=[C.primary,C.green,C.orange,C.purple];
+  function draw(){const Cn=+c.value,P=+p.value;$("#ptCV").textContent=Cn;$("#ptPV").textContent=P;svg.innerHTML="";
+    const work=96;const per=work/P;const overhead=0.6;const dur=per+overhead;const ends=Array(Cn).fill(0);const tasks=[];
+    for(let i=0;i<P;i++){let k=0;for(let j=1;j<Cn;j++)if(ends[j]<ends[k])k=j;tasks.push({core:k,start:ends[k],dur});ends[k]+=dur;}
+    const total=Math.max(...ends);const idle=ends.reduce((a,e)=>a+(total-e),0);const scale=680/Math.max(total,30);
+    for(let k=0;k<Cn;k++){const y=20+k*26;txt(svg,10,y+15,"trab. "+(k+1),{fill:C.title,"font-size":11,"font-weight":700});el("rect",{x:70,y,width:680,height:20,fill:"#EEF0EA"},svg);}
+    tasks.forEach((t,i)=>{const y=20+t.core*26;el("rect",{x:70+t.start*scale,y:y+1,width:Math.max(2,t.dur*scale-1),height:18,fill:cols[i%4],stroke:"#fff"},svg);if(t.dur*scale>22)txt(svg,70+t.start*scale+4,y+14,"P"+(i+1),{fill:"#fff","font-size":9,"font-weight":700});});
+    const ty=20+Cn*26+10;el("line",{x1:70+total*scale,y1:16,x2:70+total*scale,y2:ty,stroke:C.red,"stroke-width":2,"stroke-dasharray":"4 3"},svg);txt(svg,70+total*scale,ty+14,"terminan: "+total.toFixed(0)+" min",{fill:C.red,"font-size":11,"font-weight":700,"text-anchor":"middle"});
+    txt(svg,10,245,"Supuesto: revisar todo toma 96 minutos a una persona; entregar y recibir cada paquete cuesta 0,6 minutos más.",{fill:C.muted,"font-size":11});
+    $("#ptTime").textContent=total.toFixed(0)+" min";$("#ptIdle").textContent=idle.toFixed(0)+" min";
+    const ratio=P/Cn;$("#ptRec").textContent=P<Cn?"faltan paquetes":ratio>6?"demasiados paquetes":(P%Cn===0||ratio>=2)?"bien repartido":"alguien termina tarde";}
+  c.oninput=p.oninput=draw;draw();
+  let ptT=null;$("#ptPlay").onclick=()=>{clearInterval(ptT);let cur=0;const Cn=+c.value,P=+p.value;const work=96,per=work/P,dur=per+0.6;const ends=Array(Cn).fill(0);const tasks=[];for(let i=0;i<P;i++){let k=0;for(let j=1;j<Cn;j++)if(ends[j]<ends[k])k=j;tasks.push({core:k,start:ends[k],dur});ends[k]+=dur;}const total=Math.max(...ends);const scale=680/Math.max(total,30);
+    ptT=setInterval(()=>{cur+=total/90;draw();const cover=el("rect",{x:70+cur*scale,y:16,width:Math.max(0,(total-cur)*scale+2),height:20+Cn*26-10,fill:"rgba(248,248,248,.85)"},svg);el("line",{x1:70+cur*scale,y1:16,x2:70+cur*scale,y2:20+Cn*26+4,stroke:C.primary,"stroke-width":2},svg);txt(svg,70+cur*scale+4,20+Cn*26+2,"minuto "+cur.toFixed(0),{fill:C.primary,"font-size":10,"font-weight":700});if(cur>=total){clearInterval(ptT);draw();}},40);};
+})();
+
+/* ---------- 7 shuffle ---------- */
+(function(){
+  const svg=$("#shSvg");const m=[["P","G","N","P"],["G","P","N","G"],["N","P","G","P"]];const cc={P:C.primary,G:C.green,N:C.purple},nm={P:"Pitalito",G:"Garzón",N:"Neiva"};let anim=null;
+  function base(){svg.innerHTML="";m.forEach((r,i)=>{const x=20+i*250;el("rect",{x,y:20,width:230,height:70,rx:10,fill:"#fff",stroke:C.border},svg);txt(svg,x+115,38,"máquina "+(i+1)+" · antes",{fill:C.muted,"font-size":11,"text-anchor":"middle","font-weight":700});r.forEach((k,j)=>{el("rect",{x:x+28+j*46,y:46,width:38,height:32,rx:4,fill:cc[k],id:"s"+i+"_"+j},svg);txt(svg,x+47+j*46,67,k,{fill:"#fff","font-size":12,"text-anchor":"middle","font-weight":700});});});
+    el("rect",{x:20,y:120,width:730,height:28,rx:6,fill:"#FFE4D1"},svg);txt(svg,385,139,"RED",{fill:"#C24300","font-size":12,"text-anchor":"middle","font-weight":700});
+    ["P","G","N"].forEach((k,i)=>{const x=20+i*250;el("rect",{x,y:180,width:230,height:100,rx:10,fill:"#fff",stroke:cc[k],"stroke-width":1.5},svg);txt(svg,x+115,198,"máquina "+(i+1)+" · "+nm[k],{fill:cc[k],"font-size":12,"text-anchor":"middle","font-weight":700});el("g",{id:"dest"+k},svg);});}
+  function run(){clearInterval(anim);base();const comb=$("#shComb").checked;let msgs=[];
+    if(!comb){m.forEach((r,i)=>r.forEach((k,j)=>msgs.push({from:[20+i*250+47+j*46,62],key:k,label:k})));}
+    else{m.forEach((r,i)=>{const cnt={};r.forEach(k=>cnt[k]=(cnt[k]||0)+1);Object.keys(cnt).forEach((k,q)=>msgs.push({from:[20+i*250+60+q*60,62],key:k,label:k+"×"+cnt[k]}));});}
+    let n=0,placed={P:0,G:0,N:0};$("#shCount").textContent=0;
+    anim=setInterval(()=>{if(n>=msgs.length){clearInterval(anim);$("#shExpl").innerHTML=comb?"<strong>Contando primero:</strong> cada máquina sumó lo suyo y envió un paquete por municipio: "+msgs.length+" paquetes en vez de 12. Así trabaja Spark.":"<strong>Sin contar primero:</strong> viajaron las 12 ventas, una por una. Reinicie, marque la casilla y repita para comparar.";return;}
+      const g=msgs[n];const ki=["P","G","N"].indexOf(g.key);const tx=20+ki*250+16+placed[g.key]*44,ty=215;placed[g.key]++;
+      const r=el("rect",{x:g.from[0]-18,y:g.from[1]-16,width:36,height:32,rx:4,fill:cc[g.key],opacity:.95},svg);const t=txt(svg,g.from[0],g.from[1]+5,g.label,{fill:"#fff","font-size":11,"text-anchor":"middle","font-weight":700});
+      let f=0;const mv=setInterval(()=>{f+=0.08;const x=g.from[0]-18+(tx-(g.from[0]-18))*f,y=g.from[1]-16+(ty-(g.from[1]-16))*f;r.setAttribute("x",x);r.setAttribute("y",y);t.setAttribute("x",x+18);t.setAttribute("y",y+21);if(f>=1){clearInterval(mv);}},16);
+      n++;$("#shCount").textContent=n;},380);}
+  $("#shGo").onclick=run;$("#shReset").onclick=()=>{clearInterval(anim);base();$("#shCount").textContent=0;};base();
+})();
+
+/* ---------- 8 escalar ---------- */
+(function(){
+  const d=$("#scD");const V=$("#scV"),H=$("#scH");
+  function draw(){const D=+d.value;$("#scDV").textContent=D;V.innerHTML="";H.innerHTML="";
+    const maxV=64;const okV=D<=maxV;const size=Math.min(1,D/maxV);const w=110+size*160,h=70+size*110;
+    server(V,180-w/2,190-h,w,h,okV?C.purple:C.red);txt(V,180,20,okV?"una máquina de "+D+" núcleos":"no existe una máquina de "+D+" núcleos",{fill:okV?C.title:C.red,"font-size":12,"text-anchor":"middle","font-weight":700});
+    if(!okV)txt(V,180,110,"TOPE",{fill:C.red,"font-size":28,"text-anchor":"middle","font-weight":800});
+    $("#scVtxt").innerHTML=okV?"<span class='ok'>Posible.</span> Cambia el tamaño de la máquina virtual (requiere reinicio). Costo creciente: las máquinas grandes cuestan más por núcleo.":"<span class='bad'>Imposible.</span> El servidor más grande de este ejemplo tiene 64 núcleos. Para seguir creciendo hay que pasar al escalamiento horizontal.";
+    const n=Math.ceil(D/2);const cols=Math.min(16,n),rows=Math.ceil(n/cols);const bw=Math.min(40,320/cols),bh=Math.min(50,150/rows);
+    el("rect",{x:120,y:6,width:120,height:20,rx:5,fill:C.body},H);txt(H,180,20,"repartidor / driver",{fill:"#fff","font-size":9,"text-anchor":"middle","font-weight":700});
+    for(let i=0;i<n;i++){const x=20+(i%cols)*(bw+2),y=40+Math.floor(i/cols)*(bh+4);el("rect",{x,y,width:bw,height:bh,rx:3,fill:"#fff",stroke:C.primary},H);el("circle",{cx:x+bw-6,cy:y+6,r:2,fill:C.green},H);}
+    txt(H,180,195,n+" máquina"+(n>1?"s":"")+" de 2 núcleos",{fill:C.title,"font-size":12,"text-anchor":"middle","font-weight":700});
+    $("#scHtxt").innerHTML="<span class='ok'>Posible.</span> Se agregan "+(n-1)+" máquina"+(n-1==1?"":"s")+" iguales con autoescalado, sin reiniciar. Si una falla, las otras "+(n-1)+" continúan. Requiere software que reparta el trabajo (Spark).";}
+  d.oninput=draw;draw();
+  let scT=null;$("#scPlay").onclick=()=>{clearInterval(scT);d.value=2;draw();scT=setInterval(()=>{d.value=+d.value+2;draw();if(+d.value>=128)clearInterval(scT);},90);};
+})();
+
+/* ---------- 9 fallos ---------- */
+(function(){
+  const svg=$("#ftSvg");let prog=[],dead=false,timer=null,reassigned=false,done=false;const parts=[["P1","P2"],["P3","P4"],["P5","P6"],["P7","P8"]];let extra={1:[],3:[]};
+  function draw(){svg.innerHTML="";for(let i=0;i<4;i++){const x=40+i*180;const isDead=dead&&i===2;server(svg,x,20,110,60,isDead?C.red:C.primary);txt(svg,x+55,98,isDead?"nodo 3 · dañado":"nodo "+(i+1),{fill:isDead?C.red:C.title,"font-size":12,"text-anchor":"middle","font-weight":700});if(isDead)txt(svg,x+55,62,"✕",{fill:C.red,"font-size":36,"text-anchor":"middle","font-weight":700});
+      const list=parts[i].concat(extra[i]||[]);list.forEach((p,j)=>{const y=110+j*34;const pr=prog[p]||0;const lost=isDead&&j<2;el("rect",{x,y,width:110,height:26,rx:5,fill:lost?"#FBE3E3":"#EEF0EA"},svg);if(!lost)el("rect",{x,y,width:110*pr,height:26,rx:5,fill:j>=2?C.green:C.primary},svg);txt(svg,x+55,y+18,p+(lost?" perdida":pr>=1?" lista":""),{fill:lost?C.red:pr>0.5?"#fff":C.title,"font-size":11,"text-anchor":"middle","font-weight":700});});}
+    if(reassigned){el("path",{d:"M398 123 L332 191",stroke:C.green,"stroke-width":2,"stroke-dasharray":"5 3"},svg);el("path",{d:"M512 123 L578 191",stroke:C.green,"stroke-width":2,"stroke-dasharray":"5 3"},svg);}
+    txt(svg,20,262,done?"Trabajo terminado: 8 de 8 particiones. Solo P5 y P6 se repitieron.":"Cada barra es un paquete de datos que se está procesando. Pulse «Dañar el nodo 3» mientras avanzan.",{fill:done?C.green:C.muted,"font-size":12,"font-weight":done?700:400});}
+  function reset(){clearInterval(timer);prog={};dead=false;reassigned=false;done=false;extra={1:[],3:[]};$("#ftMsg").textContent="";draw();}
+  $("#ftGo").onclick=()=>{reset();const all=["P1","P2","P3","P4","P5","P6","P7","P8"];all.forEach(p=>prog[p]=0);timer=setInterval(()=>{let act=[];for(let i=0;i<4;i++){if(dead&&i===2)continue;const list=parts[i].concat(extra[i]||[]);const cur=list.find(p=>(prog[p]||0)<1);if(cur)act.push(cur);}act.forEach(p=>prog[p]=Math.min(1,(prog[p]||0)+0.02));if(dead&&!reassigned){["P5","P6"].forEach(p=>prog[p]=0);extra[1]=["P5"];extra[3]=["P6"];reassigned=true;$("#ftMsg").textContent="El driver detectó la falla: P5 → nodo 2, P6 → nodo 4.";}
+      const all2=["P1","P2","P3","P4","P7","P8"].concat(dead?["P5","P6"]:["P5","P6"]);if(all2.every(p=>prog[p]>=1)){done=true;clearInterval(timer);}draw();},60);};
+  $("#ftKill").onclick=()=>{if(!timer||done)return;dead=true;draw();};$("#ftReset").onclick=reset;reset();
+  $("#ftAuto").onclick=()=>{$("#ftGo").onclick();setTimeout(()=>{if(timer&&!done){dead=true;draw();}},1300);};
+})();
+
+/* ---------- 10 spark plan ---------- */
+(function(){
+  let plan=[];const desc={filter:"Quedarse solo con las ventas de puntaje 86 o más. (Anotado, todavía no se hace.)",withColumn:"Calcular el valor de cada venta: kilos × precio por kilo. (Anotado, todavía no se hace.)",groupBy:"Agrupar las ventas por municipio y sumarlas. (Anotado; cuando se haga, habrá que mover datos entre máquinas.)"};
+  function render(){const box=$("#spPlan");box.innerHTML=plan.length?"":"<p class='mini'>La lista está vacía. Pulse los botones blancos para agregar tareas.</p>";plan.forEach((p,i)=>{const d=document.createElement("div");d.className="step";d.innerHTML="<div class='num"+(i%3==1?" g":i%3==2?" o":"")+"'>"+(i+1)+"</div><div style='padding-top:6px'>"+desc[p]+"</div>";box.appendChild(d);});}
+  $$("button[data-op]").forEach(b=>b.onclick=()=>{plan.push(b.dataset.op);render();});
+  $("#spAction").onclick=()=>{const log=$("#spLog");let t=0;const lines=["Usted pidió un resultado: el coordinador lee la lista completa","Organiza la lista para recorrer los datos una sola vez"];plan.forEach((p,i)=>lines.push("Los trabajadores hacen la tarea "+(i+1)+" al mismo tiempo, cada uno con su trozo"+(p==="groupBy"?" (y se mueven datos entre ellos)":"")));lines.push("Resultado: "+(plan.includes("groupBy")?"8 municipios":plan.includes("filter")?"118 684 ventas de café especial":"1 000 000 de ventas")+", en menos de un segundo");log.textContent="";const it=setInterval(()=>{if(t>=lines.length){clearInterval(it);return;}log.textContent+=(t?"\n":"")+(t+1)+". "+lines[t];t++;},350);};
+  $("#spReset").onclick=()=>{plan=[];render();$("#spLog").textContent="— Spark todavía no ha hecho nada: está esperando que usted pida un resultado —";};render();
+})();
+
+/* ---------- 11 lagos ---------- */
+(function(){
+  const items=[{n:"Ventas limpias y ordenadas para el informe mensual de gerencia",best:"almacen",why:"Son datos limpios, en tablas, para hacer informes: van al almacén (data warehouse), el «archivo de oficina» de los datos. Ejemplo de servicio: BigQuery de Google."},
+    {n:"Fotos del grano y audios de WhatsApp de los caficultores",best:"lago",why:"No son tablas y llegan tal cual: van al lago (data lake), la «bodega» donde se guarda todo barato para usarlo después. Ejemplo de servicio: Amazon S3."},
+    {n:"Una misma tabla de ventas que usan a la vez el área de informes y el equipo de IA",best:"lakehouse",why:"Se necesita la capacidad del lago y el orden del almacén al mismo tiempo: lakehouse. Ejemplo de servicio: Databricks."},
+    {n:"Lecturas de un sensor de temperatura del secadero que llegan cada segundo",best:"flujo",why:"Hay que reaccionar al instante si la temperatura sube: procesamiento en flujo (streaming), dato por dato, apenas llega."},
+    {n:"Cierre contable que se calcula cada noche con todas las ventas del día",best:"lotes",why:"Basta hacerlo una vez al día con todo junto: procesamiento por lotes (batch). En la práctica de Colab trabajamos así."}];
+  const dest=[["almacen","Guardar en el almacén"],["lago","Guardar en el lago"],["lakehouse","Guardar en el lakehouse"],["lotes","Procesar por lotes (cada noche)"],["flujo","Procesar en flujo (al instante)"]];
+  let sel=null;const ib=$("#dlItems"),db=$("#dlDest");
+  items.forEach((it,i)=>{const b=document.createElement("button");b.className="sec";b.textContent=it.n;b.onclick=()=>{sel=i;$$("#dlItems button").forEach((x,j)=>{x.classList.toggle("pri",j===i);x.classList.toggle("sec",j!==i);});$("#dlFb").textContent="Ahora elija el destino para: "+it.n;};ib.appendChild(b);});
+  dest.forEach(d=>{const b=document.createElement("button");b.className="sec";b.textContent=d[1];b.onclick=()=>{if(sel===null){$("#dlFb").textContent="Primero seleccione un dato.";return;}const it=items[sel];const ok=it.best===d[0];$("#dlFb").innerHTML=(ok?"<span class='ok'>Correcto.</span> ":"<span class='bad'>No es la mejor opción.</span> ")+it.why;};db.appendChild(b);});
+})();
+
+
+
+/* ---------- v2: barra de progreso, revelado al desplazarse y módulo activo ---------- */
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bar = document.createElement('div'); bar.id = 'pbar'; document.body.appendChild(bar);
+  addEventListener('scroll', function(){
+    var d = document.documentElement;
+    var p = d.scrollTop / Math.max(1, d.scrollHeight - d.clientHeight);
+    bar.style.width = (p * 100).toFixed(2) + '%';
+  }, {passive:true});
+
+  if (!reduce && 'IntersectionObserver' in window){
+    var items = [];
+    document.querySelectorAll('section .wrap').forEach(function(w){
+      Array.prototype.forEach.call(w.children, function(c){ items.push(c); });
+    });
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+    }, {rootMargin:'0px 0px -7% 0px', threshold:.04});
+    items.forEach(function(c,i){ c.classList.add('reveal'); c.style.transitionDelay = ((i % 4) * 70) + 'ms'; io.observe(c); });
+  }
+
+  if (!reduce && 'IntersectionObserver' in window){
+    var seen = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        var b = e.target.querySelector('button.pri');
+        if (b && !b.dataset.usado){ b.classList.add('nudge'); }
+        seen.unobserve(e.target);
+      });
+    }, {threshold:.3});
+    document.querySelectorAll('section.lab').forEach(function(s){ seen.observe(s); });
+    document.addEventListener('click', function(ev){
+      var b = ev.target.closest && ev.target.closest('button.pri');
+      if (b){ b.dataset.usado = '1'; b.classList.remove('nudge'); }
+    }, true);
+  }
+
+  function revealNow(id){
+    var s = document.getElementById(id); if (!s) return;
+    s.querySelectorAll('.reveal').forEach(function(c){ c.classList.add('on'); });
+  }
+  addEventListener('hashchange', function(){ revealNow(location.hash.slice(1)); });
+  if (location.hash) revealNow(location.hash.slice(1));
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var map = {}; links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var a = map[e.target.id]; if (!a) return;
+        if (e.isIntersecting){ links.forEach(function(x){ x.classList.remove('act'); }); a.classList.add('act'); }
+      });
+    }, {rootMargin:'-35% 0px -55% 0px'});
+    document.querySelectorAll('section[id]').forEach(function(s){ spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="version" content="7be6c0fe56">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Computación en la nube</title>
+<meta name="description" content="Cuadernos y laboratorios del curso Computación en la nube para sistemas inteligentes de la CUN.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Computación en la nube">
+<meta property="og:description" content="Cuadernos y laboratorios del curso Computación en la nube para sistemas inteligentes de la CUN.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath fill='%233a32a3' d='M0 0h3v3H0z'/%3E%3Cpath fill='%23fff' d='M1 0h1v1H1zM0 1h1v1H0zM2 1h1v1H2zM1 2h1v1H1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/estilos.css?v=7be6c0fe56">
+<script src="js/tema.js?v=7be6c0fe56"></script>
+<script src="js/version.js?v=7be6c0fe56"></script>
+<script type="module" src="js/portada.js?v=7be6c0fe56"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="sitio">
+  <div class="marco">
+    <a class="logo-cun" href="https://cun.edu.co/"><img class="para-claro" src="img/logo-cun.png?v=7be6c0fe56" width="300" height="104" alt="CUN, Corporación Unificada Nacional de Educación Superior"><img class="para-oscuro" src="img/logo-cun-blanco.png?v=7be6c0fe56" width="462" height="158" alt="CUN, Corporación Unificada Nacional de Educación Superior"></a>
+    <a class="marca-curso" href="index.html">Computación en la nube</a>
+    <nav aria-label="Principal">
+      <a href="#sesiones">Sesiones</a>
+      <a href="#ayuda">Cómo usarlos</a>
+      <a href="https://github.com/Ing-Estrada/Computacion_en_la_Nube">GitHub</a>
+    </nav>
+    <button class="discreto" id="tema" type="button">Tema oscuro</button>
+  </div>
+</div>
+<header class="portada" id="contenido">
+  <div class="marco">
+    <div>
+      <h1>Computación en la nube para sistemas inteligentes</h1>
+      <p>Cuadernos y laboratorios, desde las primeras líneas de Python hasta publicar un modelo de inteligencia artificial. No necesita experiencia previa.</p>
+      <a class="boton fuerte" href="#sesiones">Ver las sesiones</a>
+      <p class="docente">Curso de la CUN<br>Docente: Héctor Jaime Estrada Toledo</p>
+    </div>
+    <figure class="demo">
+      <div id="dia" role="img" aria-label="Servidores que necesita una aplicación en cada hora de un día de ejemplo, comparados con los contratados"></div>
+      <div class="horas" aria-hidden="true"><span>12 a. m.</span><span>6 a. m.</span><span>12 m.</span><span>6 p. m.</span><span>11 p. m.</span></div>
+      <ul class="leyenda"><li class="uso">En uso</li><li class="ocioso">Pagado sin usar</li><li class="falta">Falta servidor</li></ul>
+      <div class="control">
+        <label for="fijos">Servidores: <span id="valor">6</span></label>
+        <input id="fijos" type="range" min="1" max="10" value="6">
+        <button id="modo" class="boton" type="button">Usar elasticidad</button>
+      </div>
+      <p id="cuenta" role="status"></p>
+    </figure>
+  </div>
+</header>
+<main>
+  <section class="unidades marco" id="sesiones">
+    <h2>Sesiones</h2>
+    <p class="intro">Siga las sesiones en orden. Si nunca ha programado, empiece por la 0. Las sesiones 0 y 4 se ejecutan en esta página, sin cuenta; las demás usan servicios y modelos que necesitan Google Colab.</p>
+    <ol>
+      <li class="cuaderno" id="sesion-0" data-cuaderno="s0">
+        <pre class="vista" aria-hidden="true">numero = <i>5</i>
+contador = <i>1</i>
+<b>while</b> contador &lt;= <i>10</i>:
+    print(numero * contador)
+    contador += <i>1</i></pre>
+        <div>
+          <p class="de-unidad">Sesión 0</p>
+          <h3 id="t0">Fundamentos de Python</h3>
+          <p>Aprenda a tomar decisiones, repetir tareas y organizar datos con código.</p>
+          <p class="requisito">Se ejecuta en esta página o en Colab.</p>
+          <div class="avance" hidden><progress value="0" max="1" aria-hidden="true"></progress><span></span></div>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="cuaderno.html?c=s0" aria-describedby="t0">Ejecutar aquí</a>
+          <a class="boton" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_0_Fundamentos_de_Python/S0_Fundamentos_de_Python.ipynb" target="_blank" rel="noopener" aria-describedby="t0">Abrir en Colab</a>
+        </div>
+      </li>
+      <li class="cuaderno" id="sesion-1">
+        <img class="vista" src="img/s1.webp?v=7be6c0fe56" width="560" height="350" alt="Barras: seis consultas tardan 0,31 segundos con un trabajador y 0,07 con seis" loading="lazy">
+        <div>
+          <p class="de-unidad">Sesión 1</p>
+          <h3 id="t1">¿Qué es la nube?</h3>
+          <p>Mida la máquina que le presta Google, consulte un servicio real y compruebe la elasticidad.</p>
+          <p class="requisito">Necesita Google Colab.</p>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_1_Que_es_la_nube/S1_Que_es_la_nube.ipynb" target="_blank" rel="noopener" aria-describedby="t1">Abrir en Colab</a>
+        </div>
+      </li>
+      <li class="cuaderno" id="sesion-2">
+        <img class="vista" src="img/s2.webp?v=7be6c0fe56" width="560" height="350" alt="Números escritos a mano, arriba los acertados y abajo los confundidos por el modelo" loading="lazy">
+        <div>
+          <p class="de-unidad">Sesión 2</p>
+          <h3 id="t2">Recursos en la nube</h3>
+          <p>Compare CPU y GPU, calcule costos y convierta un modelo en una API protegida.</p>
+          <p class="requisito">Necesita Google Colab. GPU recomendada.</p>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_2_Recursos_en_la_nube/S2_Recursos_y_primera_API.ipynb" target="_blank" rel="noopener" aria-describedby="t2">Abrir en Colab</a>
+        </div>
+      </li>
+      <li class="cuaderno" id="sesion-3">
+        <img class="vista" src="img/s3.webp?v=7be6c0fe56" width="560" height="350" alt="Barras con el valor vendido en cada mes" loading="lazy">
+        <div>
+          <p class="de-unidad">Sesión 3</p>
+          <h3 id="t3">IA para big data</h3>
+          <p>Procese un millón de ventas con Spark, resuma con SQL y entrene un modelo.</p>
+          <p class="requisito">El laboratorio no requiere programar. El cuaderno necesita Google Colab.</p>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="laboratorios/S3_IA_para_big_data.html?v=7be6c0fe56" aria-describedby="t3">Abrir laboratorio</a>
+          <a class="boton" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_3_IA_para_big_data/S3_Big_data_con_Spark.ipynb" target="_blank" rel="noopener" aria-describedby="t3">Abrir en Colab</a>
+        </div>
+      </li>
+      <li class="cuaderno" id="sesion-4" data-cuaderno="s4">
+        <img class="vista" src="img/s4.webp?v=7be6c0fe56" width="560" height="350" alt="Puntos de asociados separados en tres grupos de color" loading="lazy">
+        <div>
+          <p class="de-unidad">Sesión 4</p>
+          <h3 id="t4">IA para analítica</h3>
+          <p>Prediga qué clientes se van a retirar, explique por qué y decida a quién llamar.</p>
+          <p class="requisito">El laboratorio no requiere programar. El cuaderno se ejecuta en esta página o en Colab.</p>
+          <div class="avance" hidden><progress value="0" max="1" aria-hidden="true"></progress><span></span></div>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="cuaderno.html?c=s4" aria-describedby="t4">Ejecutar aquí</a>
+          <a class="boton" href="laboratorios/S4_IA_para_analitica.html?v=7be6c0fe56" aria-describedby="t4">Abrir laboratorio</a>
+          <a class="boton" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_4_IA_para_analitica/S4_Analitica_predictiva.ipynb" target="_blank" rel="noopener" aria-describedby="t4">Abrir en Colab</a>
+        </div>
+      </li>
+      <li class="cuaderno" id="sesion-5">
+        <img class="vista" src="img/s5.webp?v=7be6c0fe56" width="560" height="350" alt="Barras con las estrellas promedio de cada tema" loading="lazy">
+        <div>
+          <p class="de-unidad">Sesión 5</p>
+          <h3 id="t5">Lenguaje natural en la nube</h3>
+          <p>Lea opiniones de clientes con modelos ya entrenados: sentimiento, entidades y temas.</p>
+          <p class="requisito">Necesita Google Colab.</p>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_5_PLN_en_la_nube/S5_PLN_con_transformers.ipynb" target="_blank" rel="noopener" aria-describedby="t5">Abrir en Colab</a>
+        </div>
+      </li>
+      <li class="cuaderno" id="sesion-6">
+        <pre class="vista" aria-hidden="true"><b>for</b> doc, s <b>in</b> buscar(
+  <i>"¿Cuánto me cuesta</i>
+<i>   entrar?"</i>):
+    print(s, doc)</pre>
+        <div>
+          <p class="de-unidad">Sesión 6</p>
+          <h3 id="t6">IA generativa y LLM</h3>
+          <p>Construya un asistente que responde con sus propios documentos (RAG).</p>
+          <p class="requisito">Necesita Google Colab. GPU recomendada.</p>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_6_IA_generativa_y_LLM/S6_LLM_y_RAG.ipynb" target="_blank" rel="noopener" aria-describedby="t6">Abrir en Colab</a>
+        </div>
+      </li>
+      <li class="cuaderno" id="sesion-7">
+        <img class="vista" src="img/s7.webp?v=7be6c0fe56" width="560" height="350" alt="Foto de un gato que se usa para probar el clasificador" loading="lazy">
+        <div>
+          <p class="de-unidad">Sesión 7</p>
+          <h3 id="t7">IA para imágenes</h3>
+          <p>Clasifique fotos y detecte objetos con modelos de visión.</p>
+          <p class="requisito">Necesita Google Colab. GPU recomendada.</p>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_7_IA_para_imagenes/S7_Vision_en_la_nube.ipynb" target="_blank" rel="noopener" aria-describedby="t7">Abrir en Colab</a>
+        </div>
+      </li>
+      <li class="cuaderno" id="sesion-8">
+        <img class="vista" src="img/s8.webp?v=7be6c0fe56" width="560" height="350" alt="Línea con la latencia de cada petición en milisegundos" loading="lazy">
+        <div>
+          <p class="de-unidad">Sesión 8</p>
+          <h3 id="t8">De prototipo a producción</h3>
+          <p>Publique un modelo como aplicación web, registre su uso y prepare el contenedor.</p>
+          <p class="requisito">Necesita Google Colab. El último paso pide una cuenta gratuita de Hugging Face.</p>
+        </div>
+        <div class="acciones">
+          <a class="boton fuerte" href="https://colab.research.google.com/github/Ing-Estrada/Computacion_en_la_Nube/blob/main/Sesion_8_De_prototipo_a_produccion/S8_Despliegue_con_Gradio.ipynb" target="_blank" rel="noopener" aria-describedby="t8">Abrir en Colab</a>
+        </div>
+      </li>
+    </ol>
+  </section>
+  <div class="ayuda marco" id="ayuda">
+    <section>
+      <h2>Si trabaja en esta página</h2>
+      <ul>
+        <li>Los laboratorios se usan moviendo controles, sin escribir código.</li>
+        <li>La primera ejecución de un cuaderno descarga Python y sus librerías. Use Wi-Fi si puede.</li>
+        <li>Su código y su avance se guardan en este navegador. En un equipo compartido, bórrelos con «Empezar de cero».</li>
+        <li>Para entregar su trabajo, use «Descargar mi cuaderno».</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Si abre en Colab</h2>
+      <ol>
+        <li>Inicie sesión con su cuenta de Google.</li>
+        <li>Guarde su copia: <strong>Archivo, Guardar una copia en Drive</strong>.</li>
+        <li>Si la sesión recomienda GPU: <strong>Entorno de ejecución, Cambiar tipo de entorno, GPU (T4)</strong>.</li>
+        <li>Ejecute las celdas en orden con Shift + Enter.</li>
+        <li>No escriba claves en el código. Guárdelas en el panel Secretos de Colab.</li>
+      </ol>
+    </section>
+  </div>
+</main>
+<footer><div class="marco"><a class="logo-cun" href="https://cun.edu.co/"><img class="para-claro" src="img/logo-cun.png?v=7be6c0fe56" width="300" height="104" alt="CUN, Corporación Unificada Nacional de Educación Superior"><img class="para-oscuro" src="img/logo-cun-blanco.png?v=7be6c0fe56" width="462" height="158" alt="CUN, Corporación Unificada Nacional de Educación Superior"></a><p>Material del curso Computación en la nube para sistemas inteligentes<br>Docente: Héctor Jaime Estrada Toledo</p><p><a href="https://github.com/Ing-Estrada/Computacion_en_la_Nube">Material completo en GitHub</a></p></div></footer>
+</body>
+</html>
