@@ -1,5 +1,5 @@
 // Muestra un cuaderno del repositorio y ejecuta sus celdas con Pyodide.
-import { leer, guardar, borrar } from "./progreso.js?v=7be6c0fe56";
+import { leer, guardar, borrar } from "./progreso.js?v=63871e498e";
 
 const REPO = "Ing-Estrada/Computacion_en_la_Nube";
 const CRUDO = `https://raw.githubusercontent.com/${REPO}/main/`;
@@ -157,7 +157,7 @@ async function cargarPython() {
   py.globals.set("_preguntar_en_celda", preguntarEnCelda);
   py.globals.set("_preguntar_en_ventana", preguntarEnVentana);
   py.globals.set("_pedir_archivos", pedirArchivos);
-  const respuesta = await fetch("py/entorno.py?v=7be6c0fe56");
+  const respuesta = await fetch("py/entorno.py?v=63871e498e");
   if (!respuesta.ok) throw new Error("entorno.py no disponible");
   py.runPython(await respuesta.text());
   return py;
