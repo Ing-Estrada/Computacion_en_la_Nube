@@ -1,4 +1,4 @@
-import { leer } from "./progreso.js?v=7be6c0fe56";
+import { leer } from "./progreso.js?v=63871e498e";
 
 // Demostración de la portada: servidores fijos frente a una nube que crece con la demanda.
 // Demanda de ejemplo: servidores que se necesitan en cada hora del día.
